@@ -1,0 +1,240 @@
+/* ==========================================
+   途划 TravelChart 全局主题系统
+   日间：白蓝玻璃调 / 夜间：黑红调
+   ========================================== */
+
+/* ========== 日间主题变量 (默认) ========== */
+:root,
+.theme-light {
+  /* 主色调 */
+  --color-primary: #4A90D9;
+  --color-primary-light: #6BA5E7;
+  --color-primary-dark: #357ABD;
+  --color-accent: #FF6B35;
+  
+  /* 背景色 */
+  --bg-page: #F0F4F8;
+  --bg-card: rgba(255, 255, 255, 0.85);
+  --bg-card-solid: #FFFFFF;
+  --bg-input: rgba(255, 255, 255, 0.6);
+  --bg-glass: rgba(255, 255, 255, 0.4);
+  --bg-glass-heavy: rgba(255, 255, 255, 0.7);
+  --bg-gradient-start: #E8F0FE;
+  --bg-gradient-end: #D4E4FC;
+  --bg-tabbar: rgba(255, 255, 255, 0.92);
+  
+  /* 文字色 */
+  --text-primary: #1A1A2E;
+  --text-secondary: #5A6577;
+  --text-tertiary: #8E99A9;
+  --text-inverse: #FFFFFF;
+  --text-link: #4A90D9;
+  
+  /* 边框与分割线 */
+  --border-color: rgba(74, 144, 217, 0.15);
+  --border-light: rgba(74, 144, 217, 0.08);
+  --divider: #E8ECF0;
+  
+  /* 阴影 */
+  --shadow-sm: 0 2px 8px rgba(74, 144, 217, 0.08);
+  --shadow-md: 0 4px 16px rgba(74, 144, 217, 0.12);
+  --shadow-lg: 0 8px 32px rgba(74, 144, 217, 0.16);
+  
+  /* 状态色 */
+  --color-success: #52C41A;
+  --color-warning: #FAAD14;
+  --color-danger: #FF4D4F;
+  --color-info: #4A90D9;
+  
+  /* 毛玻璃 */
+  --blur-sm: blur(6px);
+  --blur-md: blur(12px);
+  --blur-lg: blur(20px);
+  --blur-bg: rgba(255, 255, 255, 0.25);
+  
+  /* 天气图标色 */
+  --weather-sunny: #FFB800;
+  --weather-cloudy: #8E99A9;
+  --weather-rain: #4A90D9;
+  
+  /* TabBar */
+  --tabbar-active: #4A90D9;
+  --tabbar-inactive: #8E99A9;
+  --tabbar-bg: rgba(255, 255, 255, 0.92);
+  
+  /* 渐变按钮 */
+  --btn-gradient: linear-gradient(135deg, #4A90D9, #6BA5E7);
+  --btn-gradient-hover: linear-gradient(135deg, #357ABD, #4A90D9);
+}
+
+/* ========== 夜间主题变量 ========== */
+.theme-dark {
+  /* 主色调 */
+  --color-primary: #E94560;
+  --color-primary-light: #F0677F;
+  --color-primary-dark: #C23152;
+  --color-accent: #FF6B6B;
+  
+  /* 背景色 */
+  --bg-page: #0F0F23;
+  --bg-card: rgba(26, 26, 46, 0.85);
+  --bg-card-solid: #1A1A2E;
+  --bg-input: rgba(22, 33, 62, 0.6);
+  --bg-glass: rgba(22, 33, 62, 0.4);
+  --bg-glass-heavy: rgba(26, 26, 46, 0.75);
+  --bg-gradient-start: #1A1A2E;
+  --bg-gradient-end: #16213E;
+  --bg-tabbar: rgba(15, 15, 35, 0.95);
+  
+  /* 文字色 */
+  --text-primary: #EAEAEA;
+  --text-secondary: #A0A8B8;
+  --text-tertiary: #6B7280;
+  --text-inverse: #1A1A2E;
+  --text-link: #E94560;
+  
+  /* 边框与分割线 */
+  --border-color: rgba(233, 69, 96, 0.15);
+  --border-light: rgba(233, 69, 96, 0.08);
+  --divider: #2A2A40;
+  
+  /* 阴影 */
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.5);
+  
+  /* 状态色 */
+  --color-success: #34D399;
+  --color-warning: #FBBF24;
+  --color-danger: #F87171;
+  --color-info: #E94560;
+  
+  /* 毛玻璃 */
+  --blur-sm: blur(6px);
+  --blur-md: blur(12px);
+  --blur-lg: blur(20px);
+  --blur-bg: rgba(26, 26, 46, 0.3);
+  
+  /* 天气图标色 */
+  --weather-sunny: #FBBF24;
+  --weather-cloudy: #6B7280;
+  --weather-rain: #60A5FA;
+  
+  /* TabBar */
+  --tabbar-active: #E94560;
+  --tabbar-inactive: #6B7280;
+  --tabbar-bg: rgba(15, 15, 35, 0.95);
+  
+  /* 渐变按钮 */
+  --btn-gradient: linear-gradient(135deg, #E94560, #C23152);
+  --btn-gradient-hover: linear-gradient(135deg, #C23152, #A02A45);
+}
+
+/* ========== 全局样式 ========== */
+page {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* 通用卡片 */
+.card {
+  background: var(--bg-card);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin: 16rpx;
+  box-shadow: var(--shadow-sm);
+  backdrop-filter: var(--blur-md);
+  -webkit-backdrop-filter: var(--blur-md);
+  border: 1px solid var(--border-light);
+  transition: all 0.3s ease;
+}
+
+.card-glass {
+  background: var(--bg-glass);
+  backdrop-filter: var(--blur-lg);
+  -webkit-backdrop-filter: var(--blur-lg);
+  border-radius: 20rpx;
+  border: 1px solid var(--border-color);
+}
+
+/* 按钮 */
+.btn-primary {
+  background: var(--btn-gradient);
+  color: var(--text-inverse);
+  border: none;
+  border-radius: 50rpx;
+  padding: 24rpx 48rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  box-shadow: var(--shadow-md);
+  transition: all 0.3s ease;
+}
+
+.btn-primary:active {
+  background: var(--btn-gradient-hover);
+  transform: scale(0.98);
+}
+
+/* 输入框 */
+.input-field {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  color: var(--text-primary);
+  font-size: 28rpx;
+  transition: all 0.3s ease;
+}
+
+.input-field:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 4rpx rgba(74, 144, 217, 0.1);
+}
+
+/* 标签 */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 8rpx 20rpx;
+  border-radius: 30rpx;
+  font-size: 24rpx;
+  background: var(--bg-glass);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  transition: all 0.2s ease;
+}
+
+.tag.active {
+  background: var(--color-primary);
+  color: var(--text-inverse);
+  border-color: var(--color-primary);
+}
+
+/* 分割线 */
+.divider {
+  height: 1px;
+  background: var(--divider);
+  margin: 24rpx 0;
+}
+
+/* 页面标题 */
+.page-title {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 16rpx;
+}
+
+.page-subtitle {
+  font-size: 26rpx;
+  color: var(--text-secondary);
+  margin-bottom: 24rpx;
+}
+
+/* 安全区域 */
+.safe-area-bottom {
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+}

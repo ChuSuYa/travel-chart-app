@@ -1,0 +1,37 @@
+{
+  "name": "travel-chart-app",
+  "version": "1.0.0",
+  "description": "途划 TravelChart 智能旅行助手",
+  "main": "main.js",
+  "scripts": {
+    "dev": "uni --platform h5 --mode development",
+    "dev:h5": "uni --platform h5 --mode development",
+    "dev:mp-weixin": "uni --platform mp-weixin --mode development",
+    "build:h5": "uni build --platform h5 --mode production",
+    "build:mp-weixin": "uni build --platform mp-weixin --mode production",
+    "build:app": "uni build --platform app-plus --mode production"
+  },
+  "dependencies": {
+    "dayjs": "^1.11.10",
+    "hash-sum": "^1.0.2",
+    "luch-request": "^3.1.1",
+    "pinia": "^2.1.7",
+    "pinia-plugin-persistedstate": "^3.2.0",
+    "uni-read-pages": "^1.0.5",
+    "util-deprecate": "^1.0.2",
+    "uview-plus": "^3.3.48",
+    "vue": "^3.4.0"
+  },
+  "devDependencies": {
+    "@dcloudio/types": "^3.4.0",
+    "@dcloudio/uni-app": "3.0.0-alpha-5010420260626001",
+    "@dcloudio/uni-app-plus": "3.0.0-alpha-5010420260626001",
+    "@dcloudio/uni-components": "3.0.0-alpha-5010420260626001",
+    "@dcloudio/uni-h5": "3.0.0-alpha-5010420260626001",
+    "@dcloudio/uni-mp-weixin": "3.0.0-alpha-5010420260626001",
+    "@dcloudio/vite-plugin-uni": "3.0.0-alpha-5010420260626001",
+    "sass": "^1.62.1",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.0"
+  }
+}

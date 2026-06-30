@@ -1,0 +1,13 @@
+# Node
+node_modules/
+dist/
+
+# uni-app
+unpackage/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

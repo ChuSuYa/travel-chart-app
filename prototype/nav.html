@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>途划 TravelChart 原型预览</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Work+Sans:wght@300;400;500;600;700&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: 'Work Sans', sans-serif; background: linear-gradient(135deg, #E0F2FE, #F0F9FF, #E8F4FD); min-height:100vh; display:flex; align-items:center; justify-content:center; }
+  .container { max-width:600px; width:90%; padding:40px; }
+  .logo { font-family:'Outfit',sans-serif; font-size:28px; font-weight:700; color:#0C4A6E; text-align:center; margin-bottom:4px; }
+  .subtitle { text-align:center; color:#64748B; font-size:13px; margin-bottom:8px; }
+  .badge-row { text-align:center; margin-bottom:20px; }
+  .badge-row span { display:inline-block; padding:4px 12px; border-radius:12px; font-size:11px; font-weight:600; margin:2px; }
+  .bd-day { background:rgba(14,165,233,0.1); color:#0EA5E9; }
+  .bd-night { background:rgba(233,69,96,0.1); color:#E94560; }
+  .bd-new { background:rgba(16,185,129,0.1); color:#10B981; }
+  .pages { display:flex; flex-direction:column; gap:12px; }
+  .page-link { display:flex; align-items:center; gap:14px; padding:18px 22px; background:rgba(255,255,255,0.75); backdrop-filter:blur(16px); border:1px solid rgba(255,255,255,0.6); border-radius:14px; text-decoration:none; color:#0C4A6E; transition:all 0.2s; box-shadow:0 2px 8px rgba(14,165,233,0.08); }
+  .page-link:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(14,165,233,0.18); border-color:#0EA5E9; }
+  .page-icon { width:48px; height:48px; background:linear-gradient(135deg,#0EA5E9,#38BDF8); border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:24px; flex-shrink:0; }
+  .page-info h3 { font-family:'Outfit',sans-serif; font-size:15px; font-weight:600; }
+  .page-info p { font-size:12px; color:#64748B; margin-top:2px; }
+  .badge { margin-left:auto; padding:4px 12px; border-radius:12px; font-size:11px; font-weight:600; }
+  .bd-p1 { background:rgba(14,165,233,0.1); color:#0EA5E9; }
+  .bd-p2 { background:rgba(16,185,129,0.1); color:#10B981; }
+  .bd-p3 { background:rgba(249,115,22,0.1); color:#F97316; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo">途划 TravelChart</div>
+  <div class="subtitle">高保真 UI 原型 · 375px 移动端 · 支持日间/夜间双主题</div>
+  <div class="badge-row">
+    <span class="bd-day">☀ 日间：白蓝玻璃调</span>
+    <span class="bd-night">🌙 夜间：黑红暗色调</span>
+    <span class="bd-new">🔄 全新：登录 + 人员分组 + 页面联动</span>
+  </div>
+  <div class="pages">
+    <a class="page-link" href="index.html">
+      <div class="page-icon">🏠</div>
+      <div class="page-info"><h3>偏好输入页</h3><p>目的地 · 人员管理 · 预算 · 主题 · 游玩项目 · 节奏</p></div>
+      <span class="badge bd-p1">P1</span>
+    </a>
+    <a class="page-link" href="plan.html">
+      <div class="page-icon">📋</div>
+      <div class="page-info"><h3>方案详情页</h3><p>天气趋势 · 时间轴 · POI卡片 · 预算表 · 穿衣指数</p></div>
+      <span class="badge bd-p2">P2</span>
+    </a>
+    <a class="page-link" href="weather.html">
+      <div class="page-icon">🌤</div>
+      <div class="page-info"><h3>天气提醒页</h3><p>Push推送模拟 · 突发预警 · 一键重规划 · 行李清单</p></div>
+      <span class="badge bd-p3">P3</span>
+    </a>
+    <a class="page-link" href="share.html">
+      <div class="page-icon">📤</div>
+      <div class="page-info"><h3>分享卡片页</h3><p>长图模板 · 行程亮点 · 微信/抖音/小红书分享</p></div>
+      <span class="badge bd-p2">P4</span>
+    </a>
+    <a class="page-link" href="discover.html">
+      <div class="page-icon">🧭</div>
+      <div class="page-info"><h3>发现页</h3><p>热门攻略 · 达人推荐 · 求同行招募</p></div>
+      <span class="badge bd-p2">P5</span>
+    </a>
+    <a class="page-link" href="mine.html">
+      <div class="page-icon">👤</div>
+      <div class="page-info"><h3>个人中心页</h3><p>主题切换 · 灵感值 · 行程库 · 气候日记 · 退出登录</p></div>
+      <span class="badge bd-p2">P6</span>
+    </a>
+  </div>
+</div>
+</body>
+</html>

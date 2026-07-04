@@ -6,18 +6,11 @@ import { useUserStore } from '@/store/user.js'
 const themeStore = useThemeStore()
 const userStore = useUserStore()
 
-onLaunch(() => {
+onLaunch(async () => {
   // 初始化主题
   themeStore.init()
-  // 检查登录态
-  const token = uni.getStorageSync('travelchart_access_token')
-  if (token) {
-    userStore.isLoggedIn = true
-    userStore.token = token
-    userStore.refreshToken = uni.getStorageSync('travelchart_refresh_token')
-    userStore.fetchUserInfo().catch(() => {})
-    userStore.fetchTravelers().catch(() => {})
-  }
+  // 统一由 store 管理登录态恢复
+  await userStore.init()
 })
 
 onShow(() => {

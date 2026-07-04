@@ -25,6 +25,30 @@ export const useUserStore = defineStore('user', {
     }
   },
   actions: {
+    // ===== 统一初始化（App.vue onLaunch 调用）=====
+    async init() {
+      const token = uni.getStorageSync('travelchart_access_token')
+      const refreshToken = uni.getStorageSync('travelchart_refresh_token')
+      const userInfo = uni.getStorageSync('travelchart_user_info')
+
+      if (token) {
+        this.token = token
+        this.refreshToken = refreshToken
+        this.isLoggedIn = true
+
+        if (userInfo) {
+          this.userInfo = userInfo
+        }
+
+        try {
+          await this.fetchUserInfo()
+          await this.fetchTravelers()
+        } catch (e) {
+          console.warn('恢复登录态时刷新用户信息失败', e)
+        }
+      }
+    },
+
     // ===== 登录 =====
     async loginWithSms(phone, code) {
       const data = await authAPI.loginWithSms(phone, code)
@@ -51,19 +75,30 @@ export const useUserStore = defineStore('user', {
       this.token = data.accessToken
       this.refreshToken = data.refreshToken
       this.isLoggedIn = true
+
+      const userInfo = {
+        userId: data.userId,
+        phone: data.phone || '',
+        nickname: data.nickname || '',
+        avatar: data.avatar || ''
+      }
+      this.userInfo = userInfo
+
       uni.setStorageSync('travelchart_access_token', data.accessToken)
       uni.setStorageSync('travelchart_refresh_token', data.refreshToken)
       uni.setStorageSync('travelchart_token_expire', Date.now() + (data.expiresIn || 7200) * 1000)
+      uni.setStorageSync('travelchart_user_info', userInfo)
     },
     async fetchUserInfo() {
       try {
         const info = await authAPI.getUserInfo()
         this.userInfo = info
+        uni.setStorageSync('travelchart_user_info', info)
         if (info.preferences) {
           this.preferences = { ...this.preferences, ...info.preferences }
         }
       } catch (e) {
-        // 静默
+        throw e
       }
     },
     // ===== 登出 =====
@@ -80,6 +115,7 @@ export const useUserStore = defineStore('user', {
       uni.removeStorageSync('travelchart_access_token')
       uni.removeStorageSync('travelchart_refresh_token')
       uni.removeStorageSync('travelchart_token_expire')
+      uni.removeStorageSync('travelchart_user_info')
     },
     // ===== 人员管理 =====
     async fetchTravelers() {
@@ -105,6 +141,10 @@ export const useUserStore = defineStore('user', {
       this.travelers = this.travelers.filter(t => t.id !== id)
     },
     // ===== 偏好 =====
+    updateUserInfo(info) {
+      this.userInfo = { ...this.userInfo, ...info }
+      uni.setStorageSync('travelchart_user_info', this.userInfo)
+    },
     updatePreferences(prefs) {
       this.preferences = { ...this.preferences, ...prefs }
     }

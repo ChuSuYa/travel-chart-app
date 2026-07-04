@@ -94,15 +94,15 @@
       <view class="section card">
         <text class="section-title">设置</text>
         <view class="menu-list">
-          <view class="menu-item">
+          <view class="menu-item" @click="toProfileEdit">
             <text class="menu-icon">&#128100;</text>
             <text class="menu-text">个人资料</text>
             <text class="menu-arrow">&#8250;</text>
           </view>
-          <view class="menu-item">
+          <view class="menu-item" @click="showLanguagePicker">
             <text class="menu-icon">&#127760;</text>
             <text class="menu-text">语言切换</text>
-            <text class="menu-value">中文</text>
+            <text class="menu-value">{{ currentLanguageLabel }}</text>
             <text class="menu-arrow">&#8250;</text>
           </view>
           <view class="menu-item">
@@ -125,21 +125,31 @@
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/store/user.js'
 import { useThemeStore } from '@/store/theme.js'
-import { planAPI, discoverAPI } from '@/utils/api.js'
+import { planAPI, discoverAPI, userAPI } from '@/utils/api.js'
 
 const userStore = useUserStore()
 const themeStore = useThemeStore()
+const { locale, t } = useI18n()
 
 const themeClass = computed(() => themeStore.isDark ? 'theme-dark' : 'theme-light')
 const themeMode = computed(() => themeStore.mode)
 const isLoggedIn = computed(() => userStore.isLoggedIn)
-const phone = computed(() => userStore.phone || '未登录')
+const phone = computed(() => {
+  const p = userStore.userInfo?.phone || ''
+  if (p && p.length >= 11) {
+    return p.substring(0, 3) + '****' + p.substring(7)
+  }
+  return p || '未登录'
+})
 const userInitial = computed(() => phone.value ? phone.value.charAt(phone.value.length - 1) : '?')
 
 const inspiration = ref(0)
 const tripCounts = ref({ planning: 0, traveled: 0, shared: 0 })
+const currentLanguage = ref('zh-CN')
+const currentLanguageLabel = computed(() => currentLanguage.value === 'zh-CN' ? '中文' : 'English')
 
 onMounted(async () => {
   if (isLoggedIn.value) {
@@ -165,15 +175,38 @@ function toTrips(status) {
   uni.switchTab({ url: '/pages/trips/trips' })
 }
 function manageTravelers() {
-  uni.showToast({ title: '出行人管理（请在首页偏好页管理）', icon: 'none' })
+  uni.navigateTo({ url: '/pages/mine/traveler-list' })
 }
 function toSettings() {
   uni.showToast({ title: '设置页开发中', icon: 'none' })
+}
+function toProfileEdit() {
+  uni.navigateTo({ url: '/pages/mine/profile-edit' })
 }
 async function handleLogout() {
   await userStore.logout()
   uni.showToast({ title: '已退出', icon: 'success' })
   uni.switchTab({ url: '/pages/index/index' })
+}
+function showLanguagePicker() {
+  uni.showActionSheet({
+    itemList: ['中文', 'English'],
+    success: async (res) => {
+      const lang = res.tapIndex === 0 ? 'zh-CN' : 'en-US'
+      if (lang === currentLanguage.value) return
+      try {
+        if (isLoggedIn.value) {
+          await userAPI.updateLanguage(lang)
+        }
+        currentLanguage.value = lang
+        locale.value = lang
+        uni.setStorageSync('app_language', lang)
+        uni.showToast({ title: t('mine.switchedZh'), icon: 'success' })
+      } catch (e) {
+        uni.showToast({ title: '切换失败', icon: 'none' })
+      }
+    }
+  })
 }
 </script>
 

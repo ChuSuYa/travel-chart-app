@@ -79,6 +79,14 @@
       }
     },
     {
+      "path": "pages/create/create",
+      "style": {
+        "navigationBarTitleText": "创建行程",
+        "navigationStyle": "custom",
+        "enablePullDownRefresh": false
+      }
+    },
+    {
       "path": "pages/agreement/terms",
       "style": {
         "navigationBarTitleText": "用户协议",
@@ -90,6 +98,22 @@
       "path": "pages/agreement/privacy",
       "style": {
         "navigationBarTitleText": "隐私政策",
+        "navigationStyle": "custom",
+        "enablePullDownRefresh": false
+      }
+    },
+    {
+      "path": "pages/mine/profile-edit",
+      "style": {
+        "navigationBarTitleText": "个人资料",
+        "navigationStyle": "custom",
+        "enablePullDownRefresh": false
+      }
+    },
+    {
+      "path": "pages/mine/traveler-list",
+      "style": {
+        "navigationBarTitleText": "出行人管理",
         "navigationStyle": "custom",
         "enablePullDownRefresh": false
       }

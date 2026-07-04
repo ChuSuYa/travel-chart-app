@@ -124,19 +124,46 @@ onMounted(async () => {
 })
 
 function onSearchTap() {
-  uni.showToast({ title: '搜索功能开发中', icon: 'none' })
+  uni.navigateTo({ url: '/pages/create/create' })
 }
 function onBannerTap(banner) {
-  uni.showToast({ title: '即将前往: ' + banner.cityName, icon: 'none' })
+  if (banner.cityName) {
+    uni.navigateTo({ url: '/pages/create/create?destination=' + encodeURIComponent(banner.cityName) })
+  } else {
+    uni.navigateTo({ url: '/pages/create/create' })
+  }
 }
 function onCategoryTap(cat) {
-  uni.showToast({ title: '即将查看: ' + cat.name, icon: 'none' })
+  // Map category to a destination or theme for pre-fill
+  const categoryMap = {
+    1: { destination: '三亚', theme: '' },        // 海岛度假
+    2: { destination: '', theme: '亲子乐园' },       // 亲子
+    3: { destination: '成都', theme: '美食之旅' },    // 美食
+    4: { destination: '西安', theme: '历史人文' },    // 古镇人文
+    5: { destination: '大理', theme: '户外探险' },    // 户外
+    6: { destination: '北京', theme: '历史人文' }     // 博物馆
+  }
+  const mapping = categoryMap[cat.id]
+  if (mapping) {
+    const params = []
+    if (mapping.destination) params.push('destination=' + encodeURIComponent(mapping.destination))
+    if (mapping.theme) params.push('theme=' + encodeURIComponent(mapping.theme))
+    uni.navigateTo({ url: '/pages/create/create?' + params.join('&') })
+  } else {
+    uni.navigateTo({ url: '/pages/create/create' })
+  }
 }
 function onRecommendTap(item) {
-  uni.showToast({ title: '即将查看: ' + item.name, icon: 'none' })
+  if (item.city) {
+    uni.navigateTo({ url: '/pages/create/create?destination=' + encodeURIComponent(item.city) })
+  } else if (item.name) {
+    uni.navigateTo({ url: '/pages/create/create?destination=' + encodeURIComponent(item.name) })
+  } else {
+    uni.navigateTo({ url: '/pages/create/create' })
+  }
 }
 function onMoreTap() {
-  uni.showToast({ title: '更多推荐开发中', icon: 'none' })
+  uni.navigateTo({ url: '/pages/create/create' })
 }
 </script>
 

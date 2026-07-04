@@ -64,6 +64,9 @@ export const useThemeStore = defineStore('theme', {
       })
     },
     async syncFromServer() {
+      // 未登录时不请求后端主题接口，使用本地偏好即可
+      const token = uni.getStorageSync('travelchart_access_token')
+      if (!token) return
       try {
         const data = await themeAPI.getThemePreference()
         if (data && data.themeMode) {

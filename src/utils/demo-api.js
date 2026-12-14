@@ -4,6 +4,7 @@
  */
 const STORAGE_KEY = 'travelchart_h5_demo_v1'
 const DAY_MS = 86400000
+export const demoMaxDays = 3
 const cityData = {
   青岛: [
     ['栈桥', '沿海步道，适合安排一段不赶时间的海边散步。', '海边'],
@@ -65,12 +66,26 @@ function localDate(date = new Date()) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
+function calendarDay(date) {
+  if (typeof date !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(date)) return NaN
+  const value = Date.parse(date + 'T00:00:00Z')
+  return Number.isFinite(value) && new Date(value).toISOString().slice(0, 10) === date ? value : NaN
+}
+
+export function demoCalendarSpan(start, end = start) {
+  return (calendarDay(end) - calendarDay(start)) / DAY_MS + 1
+}
+
 function normalizeDateRange(range, requestedDays) {
-  const toDay = date => typeof date === 'string' && /^\d{4}-\d\d-\d\d$/.test(date) ? Date.parse(date + 'T00:00:00Z') : NaN
-  const start = toDay(Array.isArray(range) ? range[0] : range?.start) || toDay(localDate())
-  const end = toDay(Array.isArray(range) ? range[1] : range?.end)
-  const days = requestedDays ?? (Number.isFinite(end) ? (end - start) / DAY_MS + 1 : 2)
-  if (!Number.isInteger(days) || days < 1 || days > 3) throw new Error('试用版支持 1 到 3 天的单城行程。')
+  const startDay = Array.isArray(range) ? range[0] : range?.start
+  const endDay = Array.isArray(range) ? range[1] : range?.end
+  const suppliedStart = calendarDay(startDay)
+  if ((startDay && !Number.isFinite(suppliedStart)) || (endDay && !Number.isFinite(calendarDay(endDay)))) {
+    throw new Error('请选择有效的出行日期。')
+  }
+  const start = Number.isFinite(suppliedStart) ? suppliedStart : calendarDay(localDate())
+  const days = requestedDays ?? (endDay ? (calendarDay(endDay) - start) / DAY_MS + 1 : Number.isFinite(suppliedStart) ? 1 : 2)
+  if (!Number.isInteger(days) || days < 1 || days > demoMaxDays) throw new Error('试用版支持 1 到 3 天的单城行程。')
   const dateAt = offset => new Date(start + offset * DAY_MS).toISOString().slice(0, 10)
   return { dayCount: days, dateRange: { start: dateAt(0), end: dateAt(days - 1) }, dateAt }
 }

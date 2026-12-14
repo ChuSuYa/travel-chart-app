@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 
 const source = await fs.readFile(new URL('../src/utils/demo-api.js', import.meta.url))
-const { demoRequest } = await import('data:text/javascript;base64,' + source.toString('base64'))
+const { demoRequest, demoCalendarSpan } = await import('data:text/javascript;base64,' + source.toString('base64'))
 const store = new Map()
 globalThis.uni = {
   getStorageSync: key => structuredClone(store.get(key)),
@@ -83,4 +83,15 @@ test('a city and landmark match with or without a separator', async () => {
   }
   assert.equal((await call('/search/poi', { keyword: '杭州奥帆中心' })).total, 0)
   assert.equal((await call('/search/poi', { keyword: '，·· ' })).total, 0)
+})
+
+test('calendar and trial generation handle a single day, year rollover and invalid dates', async () => {
+  assert.equal(demoCalendarSpan('2026-12-31'), 1)
+  assert.equal(demoCalendarSpan('2026-12-31', '2027-01-02'), 3)
+  assert.ok(Number.isNaN(demoCalendarSpan('2026-02-30')))
+  const plan = await call('/plan/generate', { destinations: ['杭州'], dateRange: ['2026-12-31'] }, 'POST')
+  assert.equal(plan.dayCount, 1)
+  assert.deepEqual(plan.dateRange, { start: '2026-12-31', end: '2026-12-31' })
+  await assert.rejects(call('/plan/generate', { destinations: ['杭州'], dateRange: ['2026-02-30'] }, 'POST'), /有效的出行日期/)
+  await call('/plan/' + plan.id, {}, 'DELETE')
 })

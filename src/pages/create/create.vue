@@ -526,7 +526,9 @@
             <text v-if="day" class="cal-day-text">{{ day }}</text>
           </view>
         </view>
-        <view class="cal-tip" v-if="calTempStart && !calTempEnd">请选择返程日期</view>
+        <view class="cal-tip" v-if="calRangeWarning">{{ calRangeWarning }}</view>
+        <view class="cal-tip" v-else-if="isDemo">试用版支持 1 到 3 天，只选一天可直接确认。</view>
+        <view class="cal-tip" v-else-if="calTempStart && !calTempEnd">请选择返程日期</view>
         <view class="cal-footer">
           <text class="cal-btn cal-cancel" @click="closeCalendar">取消</text>
           <text class="cal-btn cal-confirm" @click="confirmCalendar">确认</text>
@@ -564,7 +566,7 @@
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useThemeStore } from '@/store/theme.js'
 import { isDemo, planAPI } from '@/utils/api.js'
-import { getDemoPoi } from '@/utils/demo-api.js'
+import { demoCalendarSpan, demoMaxDays, getDemoPoi } from '@/utils/demo-api.js'
 
 const themeStore = useThemeStore()
 const themeClass = computed(() => themeStore.isDark ? 'theme-dark' : 'theme-light')
@@ -757,6 +759,7 @@ const calYear = ref(2026)
 const calMonth = ref(7)
 const calTempStart = ref('')
 const calTempEnd = ref('')
+const calRangeWarning = ref('')
 const weekdays = ['日', '一', '二', '三', '四', '五', '六']
 const now = new Date()
 const todayYear = now.getFullYear()
@@ -777,6 +780,7 @@ function openCalendar() {
   calMonth.value = todayMonth
   calTempStart.value = formData.dateRange[0] || ''
   calTempEnd.value = formData.dateRange[1] || ''
+  calRangeWarning.value = ''
   showCalendar.value = true
 }
 
@@ -787,6 +791,7 @@ function formatDate(y, m, d) {
 function selectDay(day) {
   if (!day) return
   const clicked = formatDate(calYear.value, calMonth.value, day)
+  calRangeWarning.value = ''
   if (!calTempStart.value || (calTempStart.value && calTempEnd.value)) {
     calTempStart.value = clicked
     calTempEnd.value = ''
@@ -794,6 +799,8 @@ function selectDay(day) {
     if (clicked < calTempStart.value) {
       calTempStart.value = clicked
       calTempEnd.value = ''
+    } else if (isDemo && demoCalendarSpan(calTempStart.value, clicked) > demoMaxDays) {
+      calRangeWarning.value = '试用版最多 3 天，请选择更早的返程日期。'
     } else {
       calTempEnd.value = clicked
     }
@@ -801,9 +808,10 @@ function selectDay(day) {
 }
 
 function confirmCalendar() {
+  if (calRangeWarning.value) return
   if (calTempStart.value) {
     formData.dateRange[0] = calTempStart.value
-    formData.dateRange[1] = calTempEnd.value || ''
+    formData.dateRange[1] = calTempEnd.value || (isDemo ? calTempStart.value : '')
   }
   showCalendar.value = false
 }

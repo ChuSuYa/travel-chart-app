@@ -38,6 +38,8 @@
 
 <script setup>
 import { ref } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
+import { demoPreviewCities } from '@/utils/demo-api.js'
 import { useThemeStore } from '@/store/theme.js'
 import { isDemo, searchAPI } from '@/utils/api.js'
 
@@ -50,6 +52,14 @@ const error = ref(false)
 const hasMore = ref(false)
 const pageSize = 20
 let nextPage = 1
+
+onLoad((options) => {
+  if (!isDemo || typeof options?.demoCity !== 'string') return
+  const city = demoPreviewCities.find(name => options.demoCity === name || options.demoCity === encodeURIComponent(name))
+  if (!city) return
+  keyword.value = city
+  runSearch()
+})
 
 function confirmSearch(event) {
   if (typeof event.detail?.value === 'string') keyword.value = event.detail.value

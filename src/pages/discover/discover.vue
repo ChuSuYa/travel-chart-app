@@ -9,6 +9,14 @@
       </view>
     </view>
 
+    <scroll-view v-if="isDemo" class="demo-discover-scroll" scroll-y>
+      <view class="demo-discover">
+        <text class="demo-discover-title">示例目的地</text>
+        <text class="demo-discover-note">这些是试用样例，不是热度榜或其他用户的行程。点城市查看景点，再挑一个加入自己的行程。</text>
+        <button v-for="city in demoPreviewCities" :key="city" class="demo-city" @click="goDemoCity(city)">搜索{{ city }}景点</button>
+      </view>
+    </scroll-view>
+    <template v-else>
     <!-- Top Tab Bar -->
     <view class="top-tabs" :class="themeClass">
       <view
@@ -315,6 +323,7 @@
         <button class="btn-primary form-submit" @click="publishCompanion">发布</button>
       </view>
     </view>
+    </template>
   </view>
 </template>
 
@@ -322,7 +331,8 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useUserStore } from '@/store/user.js'
 import { useThemeStore } from '@/store/theme.js'
-import { discoverAPI, companionAPI } from '@/utils/api.js'
+import { isDemo, discoverAPI, companionAPI } from '@/utils/api.js'
+import { demoPreviewCities } from '@/utils/demo-api.js'
 
 const userStore = useUserStore()
 const themeStore = useThemeStore()
@@ -461,6 +471,10 @@ function goSearch() {
   uni.navigateTo({ url: '/pages/search/search' })
 }
 
+function goDemoCity(city) {
+  uni.navigateTo({ url: '/pages/search/search?demoCity=' + encodeURIComponent(city) })
+}
+
 function goCategory(cat) {
   uni.showToast({ title: `探索 ${cat.name || cat.label}`, icon: 'none' })
 }
@@ -516,13 +530,18 @@ async function publishCompanion() {
 
 // Init
 onMounted(() => {
-  loadTabData()
+  if (!isDemo) loadTabData()
 })
 </script>
 
 <style lang="scss" scoped>
 @import '@/common/global.scss';
 
+ .demo-discover-scroll { height: calc(100vh - 122px); }
+.demo-discover { max-width: 610px; margin: 18px auto; padding: 0 20px 42px; }
+.demo-discover-title { display: block; color: var(--text-primary); font-size: 28px; font-weight: 750; }
+.demo-discover-note { display: block; color: var(--text-secondary); font-size: 16px; line-height: 1.65; margin: 10px 0 20px; }
+.demo-city { text-align: left; color: var(--text-link); background: var(--bg-card-solid); font-size: 16px; margin: 0 0 11px; line-height: 52px; border-radius: 10px; }
 .discover-page {
   min-height: 100vh;
   background: var(--bg-page);

@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 810 430" fill="none">
+  <title>Coastal chart</title>
+  <defs>
+    <linearGradient id="sea" x2="1" y2=".7">
+      <stop stop-color="#102e42"/><stop offset="1" stop-color="#176475"/>
+    </linearGradient>
+    <linearGradient id="land" x2=".65" y2=".9">
+      <stop stop-color="#95d4ba"/><stop offset="1" stop-color="#5fb29e"/>
+    </linearGradient>
+    <pattern id="mesh" width="86" height="86" patternUnits="userSpaceOnUse">
+      <path d="M0 86V0H86" stroke="#b8e5d6" stroke-width=".75" opacity=".35"/>
+      <path d="M43 39v8m-4-4h8" stroke="#d3ede4" opacity=".25"/>
+    </pattern>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <path d="M0 0V7" stroke="#d9f0ce" opacity=".42" stroke-width="1.6"/>
+    </pattern>
+    <path id="coast" d="M228-18C285 0 269 39 324 51C390 65 368 105 412 116C467 130 481 103 520 142C542 162 517 180 561 202C579 212 602 195 617 219C640 252 588 271 589 296C591 318 553 315 534 331C492 365 466 344 415 366C354 392 437 410 353 446H842V-18Z"/>
+    <path id="island" d="M142 232C163 227 153 198 185 195C201 193 225 178 254 192C279 203 267 227 291 231S320 276 294 282C263 289 255 322 214 308C187 296 210 281 179 275S112 243 142 232Z"/>
+    <g id="pine">
+      <path d="M0 0L7-17L14 0Z" fill="#17615c"/><path d="M7-17V0H0Z" fill="#337f6e"/>
+      <path d="M7 0V4" stroke="#164b50" stroke-width="2"/>
+    </g>
+    <g id="woods">
+      <use xlink:href="#pine" transform="translate(10 -7) scale(.86)"/>
+      <use xlink:href="#pine"/><use xlink:href="#pine" transform="translate(19 2) scale(.82)"/>
+    </g>
+    <g id="ridge">
+      <path d="M0 0L32-52L69 0Z" fill="#459782"/><path d="M32-52L28-25L45 0H69Z" fill="#277965"/>
+      <path d="M20-32L32-52L47-31L35-36L29-30L27-37Z" fill="#e3f2d3"/>
+      <path d="M-26 0L2-33L26 0Z" fill="#358876"/><path d="M2-33L9-8L2 0H26Z" fill="#1d6a61"/>
+      <path d="M-6-24L2-33L10-22L1-26L-1-23Z" fill="#d7eed0"/>
+    </g>
+    <g id="boat">
+      <path d="M-15 0H16L11 5H-10Z" fill="#ff9c63"/>
+      <path d="M-4-2V-28L13-2Z" fill="#fff5d9"/><path d="M-7-19V-2H-15Z" fill="#89d2bf"/>
+      <path d="M-19 7H12M-7 10H23" stroke="#91d8cb" opacity=".65"/>
+    </g>
+    <g id="point">
+      <circle r="12" fill="#173e4d" opacity=".3"/><circle r="8.4" fill="#fff5d8"/><circle r="4.6" fill="#f27648"/>
+    </g>
+    <path id="trip" d="M24 380C147 354 109 289 231 271C337 255 277 122 422 99C553 78 491 288 631 256S612 82 708 66"/>
+    <g id="wave" stroke="#b9e2df" stroke-width="1.8" stroke-linecap="round" opacity=".56">
+      <path d="M0 0q6 6 12 0q6 6 12 0q6 6 12 0m-30 7q6 6 12 0q6 6 12 0"/>
+    </g>
+  </defs>
+  <path fill="url(#sea)" d="M0 0H810V430H0Z"/>
+  <g stroke="#7ec7bb" opacity=".36" stroke-width=".8">
+    <use xlink:href="#coast" x="-38"/><use xlink:href="#coast" x="-26"/><use xlink:href="#coast" x="-16"/><use xlink:href="#coast" x="-8"/>
+    <use xlink:href="#island" transform="translate(-26 -30) scale(1.12)"/><use xlink:href="#island" transform="translate(-56 -65) scale(1.26)"/>
+    <path d="M0 102Q44 125 114 105T186 72T213 0M0 115Q54 142 118 118T200 74T230 0M0 127Q62 161 129 127T211 76T247 0"/>
+  </g>
+  <g stroke="#d2e6ba" fill="url(#land)" stroke-width="2.5">
+    <use xlink:href="#coast"/><use xlink:href="#island"/>
+    <path d="M331 296q4-15 30-11q24 8 13 20q-9 5-17 1t-18 0t-8-10M470 184q9-11 22-5t4 13q-13 7-26-8M70 162q12-22 45-11t-12 26t-33-15"/>
+  </g>
+  <path fill="#51a48f" d="M810 97C708 76 705 156 615 149S493 66 481 0H810ZM810 316C696 288 690 408 528 430H810Z"/>
+  <g fill="url(#hatch)">
+    <path d="M810 108C705 98 732 182 617 174S499 147 433 92S398 47 363 0H810ZM810 296C700 275 640 349 588 354S420 421 461 430H810Z"/>
+    <use xlink:href="#island"/>
+  </g>
+  <g stroke="#286f69" stroke-width="1.1" opacity=".47">
+    <path d="M433 0Q490 104 573 116T719 78T824 80M448 0Q500 93 578 104T708 68T824 65M460 0Q512 83 579 92T700 58T824 50M475 0Q525 72 580 80T691 48T824 35M493 0Q542 63 586 68T688 36T824 20M514 0Q580 95 688 20L718 0"/>
+    <path d="M493 430Q537 395 563 395T668 354T810 314M517 430Q540 411 577 406T675 364T810 326M544 430Q649 409 685 376T810 339M600 430Q658 415 696 383T810 351M634 430Q660 425 707 391T810 362"/>
+  </g>
+  <path d="M0 0H810V430H0Z" fill="url(#mesh)"/>
+  <g stroke="#fff0ce" stroke-width="2" opacity=".57">
+    <path d="M423 99Q493 34 571 32T665 0M422 99Q449 66 413 0M631 256Q663 326 733 289T810 285M631 256Q707 207 810 236M704 234L691 304M726 231L717 297M752 229L743 285M674 242L699 334M659 279Q752 229 810 265M237 273Q196 256 191 200"/>
+  </g>
+  <use xlink:href="#ridge" transform="translate(542 63) scale(1.03)"/>
+  <use xlink:href="#ridge" transform="translate(600 76) scale(.62)"/>
+  <use xlink:href="#ridge" transform="translate(681 399) scale(1.42)"/>
+  <use xlink:href="#ridge" transform="translate(641 405) scale(.74)"/>
+  <use xlink:href="#woods" x="513" y="79"/><use xlink:href="#woods" x="603" y="104"/>
+  <use xlink:href="#woods" x="668" y="163"/><use xlink:href="#woods" x="731" y="169"/>
+  <use xlink:href="#woods" x="740" y="199"/><use xlink:href="#woods" x="559" y="397"/>
+  <use xlink:href="#woods" x="600" y="374"/><use xlink:href="#woods" x="641" y="348"/>
+  <use xlink:href="#woods" x="270" y="262"/><use xlink:href="#woods" x="172" y="247"/>
+  <use xlink:href="#woods" x="363" y="44"/><use xlink:href="#woods" x="337" y="31"/>
+  <use xlink:href="#boat" transform="translate(405 207) scale(1.35)"/><use xlink:href="#boat" x="253" y="95"/>
+  <use xlink:href="#boat" transform="translate(304 381) scale(.75)"/>
+  <use xlink:href="#wave" x="162" y="143"/><use xlink:href="#wave" x="368" y="252"/><use xlink:href="#wave" x="466" y="297"/>
+  <use xlink:href="#wave" x="109" y="64"/><use xlink:href="#wave" x="216" y="372"/><use xlink:href="#wave" x="518" y="271"/>
+  <g transform="translate(231 255)">
+    <path d="M-22 0L-16-8H16L24 0Z" fill="#205361"/>
+    <path d="M-13-7L-7-55H7L13-7Z" fill="#ffefd6"/>
+    <path d="M-12-18L-10-31H10L12-18ZM-9-42L-7-55H7L9-42Z" fill="#ee6d40"/>
+    <path d="M6-55L12-7H4L1-55Z" fill="#216063" opacity=".22"/>
+    <path d="M-12-55H12M-8-55V-69H8V-55M0-73V-82" stroke="#16394b" stroke-width="3"/>
+    <path d="M-14-68L0-80L14-68Z" fill="#f87c42"/><path fill="#ffda87" d="M-6-65H6V-57H-6Z"/>
+    <path d="M-3-6V-13Q0-17 3-13V-6" fill="#1f414e"/>
+  </g>
+  <g stroke="#163849" stroke-width="2" stroke-linecap="round">
+    <path d="M175 169q7-1 10 5q4-7 10-7M149 189q6-1 9 4q4-5 8-5" stroke="#d0e4d6"/>
+    <path d="M463 67q7-1 10 5q4-7 10-7M478 57q6-1 9 4q4-5 8-5"/>
+  </g>
+  <use xlink:href="#trip" stroke="#102e42" stroke-width="7.5" opacity=".42"/>
+  <use xlink:href="#trip" stroke="#ffaf71" stroke-width="3.9" stroke-linecap="round" class="trail"/>
+  <use xlink:href="#point" x="231" y="271"/><use xlink:href="#point" x="422" y="99"/><use xlink:href="#point" x="631" y="256"/>
+  <g transform="translate(717 61) rotate(10)">
+    <path fill="#113749" d="M-42 1L38-26L11 36L-3 13L-19 23L-17 8Z"/>
+    <path fill="#fff5da" d="M-38 1L35-24L-13 8ZM-13 10L10 32L35-24Z"/>
+    <path fill="#ff8b54" d="M-16 8L35-24L-7 12L-17 20Z"/>
+  </g>
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      .trail {stroke-dasharray:1180; animation:draw 1.8s cubic-bezier(.55,.05,.25,1) both}
+      @keyframes draw {from{stroke-dashoffset:1180}to{stroke-dashoffset:0}}
+    }
+  </style>
+</svg>

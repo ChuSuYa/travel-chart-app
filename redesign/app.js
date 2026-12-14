@@ -1,10 +1,15 @@
 import { demoRequest, demoMaxDays } from './demo-api.js'
 import { cities, places, placeById, searchPlaces, storageAdapter } from './atlas.js'
+import { landmarks, coverCity, coverPhoto } from './landmarks.mjs'
 
 window.uni = storageAdapter
 const $ = selector => document.querySelector(selector)
 const main = $('#main')
 const dialog = $('dialog')
+const appearance = window.atlasAppearance
+const coverKey = 'travelchart_atlas_cover'
+let activeCover = coverCity()
+try { activeCover = coverCity(localStorage.getItem(coverKey)) } catch {}
 const langKey = 'travelchart_atlas_lang'
 const requestedLang = new URL(location.href).searchParams.get('lang')
 let lang = 'zh'
@@ -30,7 +35,9 @@ const paths = {
   arrow: 'M4 12h16m-6-6 6 6-6 6',
   copy: 'M8 8h12v13H8zM4 16H3V3h12v1',
   delete: 'M3 6h18M6 6l1 15h10l1-15M9 6V3h6v3M10 10v7m4-7v7',
-  lang: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-8 10 0 20 8-10 0-20'
+  lang: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2q-8 10 0 20 8-10 0-20',
+  sun: 'M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4m0-15.6-1.4 1.4M5.6 18.4l-1.4 1.4',
+  moon: 'M20.7 15.2A9 9 0 0 1 8.8 3.3 9 9 0 1 0 20.7 15.2Z'
 }
 const icon = name => `<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`
 const link = (href, text, type = 'primary') => `<a class="btn ${type}" href="#${href}">${text}</a>`
@@ -65,29 +72,75 @@ function frame(page) {
   $('.header-inner').innerHTML = `<a class="brand" href="#explore">${icon('logo')}<span>TravelChart</span></a>
     <nav class="main-nav" aria-label="${t('主导航', 'Main')}">${Object.entries(nav).map(([id, title]) =>
       `<a href="#${id}" ${current === id ? 'aria-current="page"' : ''}>${icon(id)}<span>${title}</span></a>`).join('')}</nav>
-    <button class="lang-switch" data-lang="${t('en', 'zh')}" aria-label="${t('Switch to English', '切换到中文')}">${icon('lang')}${t('EN', '中文')}</button>`
+    <div class="header-actions"><button class="theme-switch" type="button" data-action="toggle-theme" aria-label="${t('暗夜主题', 'Dark theme')}"></button>
+    <button class="lang-switch" data-lang="${t('en', 'zh')}" aria-label="${t('Switch to English', '切换到中文')}">${icon('lang')}${t('EN', '中文')}</button></div>`
   $('.site-footer').innerHTML = `<span>TravelChart</span><span>${notice()}</span><a href="./photo-credits.html">${t('照片来源', 'Photo credits')}</a>`
+  paintTheme()
 }
 
+function paintTheme() {
+  const dark = appearance.theme === 'dark'
+  const toggle = $('.theme-switch')
+  if (toggle) {
+    toggle.setAttribute('aria-pressed', String(dark))
+    toggle.innerHTML = icon(dark ? 'moon' : 'sun') + `<span>${dark ? t('暗夜', 'Night') : t('明亮', 'Light')}</span>`
+  }
+  document.querySelectorAll('.theme-options [data-theme]').forEach(el =>
+    el.setAttribute('aria-pressed', String(el.dataset.theme === appearance.theme)))
+}
+
+function paintCover() {
+  const photo = $('#landmark-photo')
+  if (!photo) return
+  const mode = appearance.theme
+  const scene = landmarks[activeCover]
+  const caption = t(...scene[mode])
+  const name = t(scene.zh, scene.en)
+  photo.dataset.coverCity = activeCover
+  photo.src = coverPhoto(activeCover, mode)
+  photo.alt = t(name + '：' + caption, name + ': ' + caption)
+  $('#landmark-city').textContent = name
+  $('#landmark-caption').textContent = caption
+  $('#landmark-mode').textContent = mode === 'dark' ? t('夜景', 'After dark') : t('日景', 'Daylight')
+  document.querySelectorAll('[data-cover]').forEach(el =>
+    el.setAttribute('aria-pressed', String(el.dataset.cover === activeCover)))
+}
+
+appearance.subscribe(() => { paintTheme(); paintCover() })
+
 function explore() {
-  main.innerHTML = `<section class="hero city-qingdao">
-    <div class="hero-copy"><div class="eyebrow">${t('途划 · 城市旅行图册', 'TravelChart · City atlas')}</div>
-      <h1>${t('把向往，<br>画成路线。', 'Plot your<br>next escape.')}</h1>
-      <p>${t('从一处想去的地方开始，规划 1 至 3 天的城市漫游。', 'Start with a place you love. Build a city itinerary for one to three days.')}</p>
-      ${createLink()}</div>${art('coast', 'hero-art')}</section>
+  main.innerHTML = `<section class="landmark" aria-label="${t('城市地标封面', 'City landmarks')}">
+    <figure class="landmark-frame">
+      <img id="landmark-photo" width="1440" height="750" fetchpriority="high" decoding="async" alt="">
+      <figcaption class="landmark-overlay">
+        <div class="landmark-copy" aria-live="polite" aria-atomic="true">
+          <div class="landmark-kicker">${t('途划 · 城市图册', 'TravelChart · City atlas')} <span id="landmark-mode"></span></div>
+          <h1 id="landmark-city"></h1><p id="landmark-caption"></p>
+        </div><button type="button" class="btn landmark-cta" data-action="browse">${t('探索试用路线', 'Explore sample trips')}</button>
+      </figcaption>
+    </figure>
+    <div class="landmark-rail" role="group" aria-label="${t('切换城市封面', 'Choose a city cover')}">
+      ${choices(Object.fromEntries(Object.entries(landmarks).map(([id, scene]) => [id, t(scene.zh, scene.en)])), activeCover, 'cover', 'landmark-tab')}
+    </div></section>
     <section class="discovery" aria-labelledby="discovery-title">
-      <div class="section-head"><div><div class="eyebrow">${t('03 座城市 · 18 个示例地点', '03 cities · 18 sample places')}</div>
-      <h2 id="discovery-title">${t('从哪里出发？', 'Where to start?')}</h2></div>
+      <div class="section-head"><div><div class="eyebrow">${t('试用规划 · 青岛、杭州、成都', 'Trip planning · Qingdao, Hangzhou, Chengdu')}</div>
+      <h2 id="discovery-title" tabindex="-1">${t('从哪里出发？', 'Where to start?')}</h2></div>
       <label class="search-bar">${icon('search')}<input type="search" id="search" maxlength="80" value="${esc(state.query)}" placeholder="${t('搜索城市、地点或主题', 'Search cities, places or themes')}" aria-label="${t('搜索示例地点', 'Search sample places')}"></label></div>
       <div class="filters">${choices({ '': t('全部', 'All'), ...Object.fromEntries(Object.keys(cities).map(c => [c, cityName(c)])) }, state.city, 'filter', 'chip')}</div>
       <div id="results" aria-live="polite"></div></section>`
+  $('#landmark-photo').addEventListener('load', ({ target }) => {
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      target.animate?.([{ opacity: .65 }, { opacity: 1 }], { duration: 250, easing: 'ease-out' })
+    }
+  })
+  paintCover()
   results()
 }
 
 function results() {
   const matches = searchPlaces(state.city, state.query)
   const featured = !state.city && !state.query.trim() && !state.expanded
-  const list = featured ? matches.filter(p => p.id.endsWith('-1')) : matches
+  const list = featured ? ['hangzhou', 'qingdao', 'chengdu'].map(city => placeById(landmarks[city].poi)) : matches
   $('#results').innerHTML = !list.length ? empty(t('没有匹配的地点', 'No matching places'),
     t('换个关键词，或清除筛选查看全部示例。', 'Try another keyword or clear filters to see all places.'),
     `<button class="btn secondary" data-action="reset">${t('清除筛选', 'Clear filters')}</button>`) :
@@ -218,6 +271,10 @@ function settings() {
     `<div class="split"><div class="timeline"><section class="panel">
       <h2>${t('界面语言', 'Language')}</h2><p>${t('切换语言不会更改行程。', 'Changing the language keeps your trips intact.')}</p>
       <div class="options">${choices({ zh: '简体中文', en: 'English' }, lang, 'lang')}</div></section>
+    <section class="panel"><h2>${t('外观', 'Appearance')}</h2>
+      <p>${t('暗夜主题会同时切换首页城市封面的夜景照片。', 'Dark theme also switches the city covers to their night photographs.')}</p>
+      <div class="options theme-options" role="group" aria-label="${t('界面主题', 'Color theme')}">
+      ${choices({ light: t('明亮', 'Light'), dark: t('暗夜', 'Dark') }, appearance.theme, 'theme')}</div></section>
     <section class="panel"><h2>${t('关于试用版', 'About this trial')}</h2>
       <p>${t('无需登录。路线、费用和时间都是示例，不提供实时信息或预订。清除网站数据会删除本地行程。', 'No sign-in. Routes, costs and times are examples. No live information or bookings. Clearing site data deletes local trips.')}</p></section></div>
     <section class="panel"><h2>${t('行程备份', 'Trip backup')}</h2>
@@ -335,7 +392,9 @@ async function perform(button) {
     Object.assign(state, { query: '', city: '', expanded: true })
     explore()
     $('#search').focus()
-  } else if (action === 'export') await exportBackup()
+  } else if (action === 'toggle-theme') appearance.set(appearance.theme === 'dark' ? 'light' : 'dark')
+  else if (action === 'browse') $('#discovery-title').focus()
+  else if (action === 'export') await exportBackup()
   else if (action === 'import') $('#backup').click()
   else if (action === 'prev' || action === 'next') {
     state.page += action === 'next' ? 1 : -1
@@ -375,7 +434,13 @@ document.addEventListener('click', event => {
   const d = target.dataset
   if (d.lang) {
     const header = target.matches('.lang-switch')
-    setLang(d.lang).then(() => $(header ? '.lang-switch' : '.options [aria-pressed=true]')?.focus({ preventScroll: true }))
+    setLang(d.lang).then(() => $(header ? '.lang-switch' : '[data-lang][aria-pressed=true]')?.focus({ preventScroll: true }))
+  } else if (d.theme) {
+    appearance.set(d.theme)
+  } else if (d.cover) {
+    activeCover = coverCity(d.cover)
+    try { localStorage.setItem(coverKey, activeCover) } catch {}
+    paintCover()
   } else if ('filter' in d) {
     state.city = d.filter
     state.expanded = true

@@ -25,3 +25,7 @@ Run `node --test` for fixture, calendar, language, and backup regressions. Reche
 首页的景点照片来自 Wikimedia Commons，打包在 `assets/photos/`，不依赖第三方图床。每张照片的原始文件、作者和许可记录在 [照片清单](assets/photos/credits.json)，构建时生成首页链接的中英照片来源页。照片做了裁切、缩放和 WebP 转换，并各自沿用原许可；项目的 MIT 代码许可不涵盖这些照片。
 
 Explore ships local photographs from Wikimedia Commons. The [photo manifest](assets/photos/credits.json) records the source, creator and license and generates the bilingual credits page during the build. Photos were cropped, resized and converted to WebP. Their individual licenses, not the code's MIT license, apply.
+
+首页的城市封面与可规划的试用景点分开。上海、杭州、北京、青岛、成都各有两张不同的实拍封面；明亮加载日景，暗夜加载夜景。主题和封面选择只保存在当前浏览器。上海和北京目前仅提供城市封面，行程试用仍为青岛、杭州、成都。封面署名见 [城市封面清单](assets/landmarks/credits.json)。
+
+City covers are independent of the demo itinerary catalog. Five cities have separate daytime and nighttime photographs, and theme and cover preferences are local. Shanghai and Beijing are currently cover-only. See the [cover credits](assets/landmarks/credits.json).

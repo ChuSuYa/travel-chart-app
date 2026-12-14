@@ -92,25 +92,6 @@ main { flex: 1; padding-block: clamp(14px, 1.9vw, 28px) clamp(38px, 5vw, 76px) }
 .eyebrow::before { content: ""; width: 24px; height: 2px; background: #e57742 }
 .meta { letter-spacing: .025em }
 
-/* The coast dissolves into the chart margin to leave a stable reading area. */
-.hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: var(--ink);
-  border-radius: clamp(22px, 2.5vw, 32px);
-}
-.hero-copy { padding: clamp(32px,3.4vw,46px) 0 clamp(32px,3.4vw,46px) clamp(32px,4.7vw,66px); width: 49% }
-.hero-art { position: absolute; inset: 0 0 0 auto; height: 100%; width: 67%; object-fit: cover; object-position: 66% center; z-index: -2 }
-.hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,var(--ink) 33%,rgba(16,46,66,.86) 41%,transparent 53%) }
-.hero .eyebrow { color: #a7e9d4 }
-.hero .eyebrow::before { background: var(--tangerine) }
-.hero h1 { color: #fff9e7; margin-block: 15px; font-size: clamp(44px, 4.8vw, 66px); line-height: 1.13 }
-.hero h1:lang(en) { font-size: clamp(45px,5vw,70px); line-height: 1.01 }
-.hero p { color: #e0e9e7; font-size: clamp(15px,1.25vw,17px); max-width: 25em }
-.hero .btn { margin-top: 24px; background: var(--tangerine); color: #112d3d; min-height: 50px; font-size: 16px; gap: 20px; padding-inline: 22px; font-weight: 700 }
-.hero .btn:focus-visible { outline-color: white }
-
 /* Explore */
 .discovery { margin-top: clamp(32px, 3.75vw, 52px) }
 .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px }
@@ -189,8 +170,6 @@ dialog .actions { justify-content: end }
   :root { --edge: 3vw; --gap: 16px }
   .main-nav { gap: 2px }
   .main-nav a { gap: 6px; padding: 11px 9px; font-size: 14px }
-  .hero-copy { width: 45% }
-  .hero-art { object-position: 84% center }
   .place-grid { gap: 15px }
   .place-body { padding: 17px }
   .split { grid-template-columns: minmax(0, 1.35fr) minmax(284px,1fr) }
@@ -212,11 +191,6 @@ dialog .actions { justify-content: end }
   .lang-switch { font-size: 13px; padding: 0 12px }
   .site-footer { padding-block: 17px calc(94px + env(safe-area-inset-bottom)); font-size: 12px; flex-wrap: wrap }
   #toast { bottom: calc(86px + env(safe-area-inset-bottom)) }
-  .hero-copy { width: 50%; padding: 26px 0 26px 26px }
-  .hero h1, .hero h1:lang(en) { font-size: clamp(36px, 5.3vw, 45px) }
-  .hero-art { width: 65%; object-position: 89% center }
-  .hero::before { background: linear-gradient(90deg,var(--ink) 35%,#102e42e6 43%,transparent 62%) }
-  .hero .btn { margin-top: 18px; min-height: 46px }
   .place-grid { grid-template-columns: repeat(2,minmax(0,1fr)) }
   .search-bar { width: 50% }
   .split { grid-template-columns: minmax(0,1fr) }
@@ -227,12 +201,7 @@ dialog .actions { justify-content: end }
   .page-head p { font-size: 15px }
 }
 @media (max-width: 620px) {
-  .hero-copy { width: 100%; padding: 23px 23px 0 }
-  .hero h1, .hero h1:lang(en) { font-size: clamp(34px, 9.6vw, 44px); margin-block: 11px; line-height: 1.1 }
   .hero p { font-size: 14px; max-width: 21em }
-  .hero .btn { margin-top: 15px; padding: 10px 16px; font-size: 15px; gap: 15px }
-  .hero-art { position: relative; width: 100%; height: auto; margin-top: -36px; aspect-ratio: 810/430; object-position: center }
-  .hero::before { background: linear-gradient(0deg, transparent 65%,var(--ink) 100%); inset: auto 0 0; aspect-ratio: 810/430 }
   .section-head { flex-direction: column; align-items: stretch; gap: 14px }
   .section-head h2 { margin-top: 4px; font-size: 28px }
   .eyebrow { font-size: 12px; gap: 8px }
@@ -274,7 +243,6 @@ dialog .actions { justify-content: end }
   .choice:not([aria-pressed=true]):hover, .icon-btn:hover { background: #e2eee6; color: var(--sea); border-color: #83a99a }
   .danger:hover { color: #97231b; background: #fce2d9; border-color: #dca099 }
   .primary:hover { background: var(--sea) }
-  .hero .btn:hover { background: #ffb17e }
   .btn:hover .icon:last-child, .text-link:hover .icon { transform: translateX(4px) }
   .place-card:hover { transform: translateY(-4px); box-shadow: 0 13px 30px #12374d13 }
 }
@@ -283,7 +251,7 @@ dialog .actions { justify-content: end }
   @keyframes rise { from { opacity: 0; transform: translateY(9px) } to { opacity: 1; transform: none } }
   @keyframes trace { from { transform: scaleY(0) } to { transform: scaleY(1) } }
   @keyframes appear { from { opacity: 0 } to { opacity: 1 } }
-  .hero-copy, .page-head, .split, .place-card, .empty, dialog[open] { animation: rise .48s var(--tween) backwards }
+  .page-head, .split, .place-card, .empty, dialog[open] { animation: rise .48s var(--tween) backwards }
   .split, .place-card:nth-child(3n+2) { animation-delay: .05s }
   .place-card:nth-child(3n+3) { animation-delay: .1s }
   .stop:not(:last-child)::after { transform-origin: top; animation: trace .55s .15s var(--tween) backwards }
@@ -292,4 +260,84 @@ dialog .actions { justify-content: end }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important }
   .place-card:hover, .btn:hover .icon:last-child, .text-link:hover .icon { transform: none }
+}
+
+/* A full-width postcard with controls that never cover the landmark. */
+.header-actions { display: flex; align-items: center; gap: 7px; flex: none }
+.theme-switch { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; gap: 7px; padding-inline: 13px; border: 1px solid #c2cfc9; border-radius: 28px; font-size: 14px; font-weight: 650; white-space: nowrap }
+.theme-switch .icon { width: 17px; height: 17px }
+.theme-switch[aria-pressed="true"] { color: var(--sea); border-color: var(--sea) }
+.landmark { border: 1px solid var(--line); border-radius: clamp(20px, 3vw, 30px); overflow: hidden; color: var(--ink); background: var(--card) }
+.landmark-frame { position: relative; margin: 0; isolation: isolate; min-height: 365px; height: clamp(365px, 44vw, 548px); overflow: hidden; background: #122c3b }
+.landmark-frame>img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 50% }
+.landmark-overlay { position: absolute; inset: auto 0 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; padding: clamp(24px, 5vw, 60px); padding-top: clamp(65px, 11vw, 140px); color: #fffaf1; background: radial-gradient(ellipse at 22% 95%,#0a1823b8,transparent 65%), linear-gradient(0deg,#0a1823f0 2%,#0a1823a8 24%,#0a182347 50%,transparent 74%); }
+.landmark-kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-shadow: 0 1px 6px #071820 }
+#landmark-mode { padding: 3px 9px; font-size: 12px; border: 1px solid #f7ead68c; border-radius: 20px }
+.landmark-copy h1 { font-size: clamp(58px, 8vw, 103px); letter-spacing: -.045em; line-height: 1; margin-block: 13px 15px; }
+.landmark-copy p { color: #fff7e7; font-size: clamp(15px, 2vw, 20px); line-height: 1.35; text-shadow: 0 1px 6px #071820 }
+.landmark-cta { flex: none; background: #ffb47d; color: #182b34; margin-bottom: 1px }
+.landmark-cta:focus-visible { outline-color: #fffaf1 }
+.landmark-rail { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 8px clamp(9px, 3vw, 29px); gap: clamp(1px,1vw,11px) }
+.landmark-tab { color: var(--muted); min-height: 44px; padding: 7px 1px; border-radius: 10px; font-size: 15px; font-weight: 700; }
+.landmark-tab[aria-pressed="true"] { background: var(--mint); color: var(--sea) }
+#discovery-title { scroll-margin-block-start: 20px }
+@media (hover: hover) {
+  .landmark-tab:hover, .theme-switch:hover { background: var(--mint); color: var(--sea) }
+  .landmark-cta:hover { background: #ffd3ad }
+}
+@media (max-width: 620px) {
+  .header-actions { gap: 5px }
+  .theme-switch { padding-inline: 9px; font-size: 12px; gap: 4px }
+  .theme-switch .icon { width: 15px; height: 15px }
+  .landmark-frame { min-height: 0; height: clamp(340px, 105vw, 430px) }
+  .landmark-overlay { flex-direction: column; align-items: flex-start; gap: 15px; padding: 65px 21px 23px }
+  .landmark-copy h1 { font-size: clamp(48px, 13vw, 66px); margin-bottom: 8px }
+  .landmark-cta { min-height: 42px; padding: 8px 13px; font-size: 14px }
+  .landmark-tab { font-size: clamp(10px, 3.15vw, 14px); min-width: 0 }
+}
+@media (max-width: 350px) {
+  .header-inner { gap: 5px }
+  .brand { font-size: 18px; gap: 5px }
+  .brand .icon { width: 25px }
+  .theme-switch, .lang-switch { padding-inline: 7px }
+}
+
+:root[data-theme="dark"] {
+  --paper: #10171d;
+  --card: #182229;
+  --ink: #f3eee1;
+  --muted: #b2c3c7;
+  --sea: #85d5c3;
+  --mint: #233e3b;
+  --line: #33474d;
+  --control-line: #4a6468;
+  --tangerine: #ffb47d;
+  color-scheme: dark;
+}
+[data-theme="dark"] :focus-visible { outline-color: #a0e1d1 }
+[data-theme="dark"] .skip-link:focus { background: var(--card) }
+[data-theme="dark"] .main-nav a[aria-current] { background: var(--mint); color: var(--sea) }
+[data-theme="dark"] :is(.lang-switch, .theme-switch, .icon-btn, .chip, .choice, .secondary, .search-bar, .field input, .field select) { border-color: var(--control-line) }
+[data-theme="dark"] .theme-switch[aria-pressed="true"] { border-color: var(--sea) }
+[data-theme="dark"] :is(.field input, .field select, .choice) { background: var(--card) }
+[data-theme="dark"] .choice[aria-pressed="true"] { background: var(--mint); color: var(--sea); border-color: var(--sea) }
+[data-theme="dark"] input::placeholder { color: #a8b9be }
+[data-theme="dark"] :is(.primary, #toast, .chip[aria-pressed="true"]) { background: #b9e3d7; color: #142a29; border-color: #b9e3d7 }
+[data-theme="dark"] .summary { background: #1c3032; border-color: var(--control-line) }
+[data-theme="dark"] .summary .meta { border-color: var(--control-line) }
+[data-theme="dark"] :is(.place-card>img,.summary>img) { background: #23383d }
+[data-theme="dark"] .danger { color: #ffafa0 }
+[data-theme="dark"] ::selection { color: #182b34 }
+@media (max-width: 800px) {
+  [data-theme="dark"] .main-nav { background: #17232af5 }
+}
+@media (hover: hover) {
+  [data-theme="dark"] :is(.main-nav a, .lang-switch, .theme-switch, .secondary, .icon-btn, .chip, .choice):not([aria-pressed="true"]):hover { background: var(--mint); color: var(--sea); border-color: var(--sea) }
+  [data-theme="dark"] .primary:hover { background: #ddf6ed }
+}
+
+@media (max-width: 620px) {
+  .landmark-frame>img[data-cover-city="shanghai"] { object-position: 20% center }
+  .landmark-frame>img[data-cover-city="hangzhou"] { object-position: 15% center }
+  [data-theme="dark"] .landmark-frame>img[data-cover-city="hangzhou"] { object-position: center }
 }

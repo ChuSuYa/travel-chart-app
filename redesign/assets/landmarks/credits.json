@@ -1,0 +1,102 @@
+{
+  "shanghai-light": {
+    "zh": "上海 · 日景",
+    "en": "Shanghai · Daylight",
+    "title": "The skyline of Pudong from the Huangpu river.jpg",
+    "author": "Lloyd Tudor",
+    "authorUrl": "https://commons.wikimedia.org/wiki/User:BLloydT",
+    "source": "https://commons.wikimedia.org/wiki/File:The_skyline_of_Pudong_from_the_Huangpu_river.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "shanghai-dark": {
+    "zh": "上海 · 夜景",
+    "en": "Shanghai · After dark",
+    "title": "Pudong Shanghai November 2017 HDR panorama.jpg",
+    "author": "King of Hearts",
+    "authorUrl": "https://commons.wikimedia.org/wiki/User:King_of_Hearts",
+    "source": "https://commons.wikimedia.org/wiki/File:Pudong_Shanghai_November_2017_HDR_panorama.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "hangzhou-light": {
+    "zh": "杭州 · 日景",
+    "en": "Hangzhou · Daylight",
+    "title": "China - Hangzhou - West lake - view of Jixian pavilion 集贤亭.jpg",
+    "author": "Aqu1248050",
+    "authorUrl": null,
+    "source": "https://commons.wikimedia.org/wiki/File:China_-_Hangzhou_-_West_lake_-_view_of_Jixian_pavilion_%E9%9B%86%E8%B4%A4%E4%BA%AD.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "hangzhou-dark": {
+    "zh": "杭州 · 夜景",
+    "en": "Hangzhou · After dark",
+    "title": "2014.11.21.184351 Leifeng Pagoda night Xihu Hangzhou.jpg",
+    "author": "Hermann Luyken",
+    "authorUrl": "https://commons.wikimedia.org/wiki/User:Hermann_Luyken",
+    "source": "https://commons.wikimedia.org/wiki/File:2014.11.21.184351_Leifeng_Pagoda_night_Xihu_Hangzhou.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+  },
+  "beijing-light": {
+    "zh": "北京 · 日景",
+    "en": "Beijing · Daylight",
+    "title": "Front view of Tiananmen gate from north end of Tiananmen Square.jpg",
+    "author": "Daniel Case",
+    "authorUrl": "https://commons.wikimedia.org/wiki/User:Daniel_Case",
+    "source": "https://commons.wikimedia.org/wiki/File:Front_view_of_Tiananmen_gate_from_north_end_of_Tiananmen_Square.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "beijing-dark": {
+    "zh": "北京 · 夜景",
+    "en": "Beijing · After dark",
+    "title": "Tian'anmen Gate at night (20231231185830).jpg",
+    "author": "N509FZ",
+    "authorUrl": null,
+    "source": "https://commons.wikimedia.org/wiki/File:Tian%27anmen_Gate_at_night_(20231231185830).jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "qingdao-light": {
+    "zh": "青岛 · 日景",
+    "en": "Qingdao · Daylight",
+    "title": "青岛浮山湾日景春.jpg",
+    "author": "KangTyngrwey",
+    "authorUrl": "https://commons.wikimedia.org/wiki/User:KangTyngrwey",
+    "source": "https://commons.wikimedia.org/wiki/File:%E9%9D%92%E5%B2%9B%E6%B5%AE%E5%B1%B1%E6%B9%BE%E6%97%A5%E6%99%AF%E6%98%A5.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "qingdao-dark": {
+    "zh": "青岛 · 夜景",
+    "en": "Qingdao · After dark",
+    "title": "Fushan Bay at night.jpg",
+    "author": "K.Y.K.Z.K.",
+    "authorUrl": "https://commons.wikimedia.org/wiki/User:K.Y.K.Z.K.",
+    "source": "https://commons.wikimedia.org/wiki/File:Fushan_Bay_at_night.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "chengdu-light": {
+    "zh": "成都 · 日景",
+    "en": "Chengdu · Daylight",
+    "title": "成都安顺桥.jpg",
+    "author": "螺钉",
+    "authorUrl": "https://commons.wikimedia.org/wiki/User:%E8%9E%BA%E9%92%89",
+    "source": "https://commons.wikimedia.org/wiki/File:%E6%88%90%E9%83%BD%E5%AE%89%E9%A1%BA%E6%A1%A5.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "chengdu-dark": {
+    "zh": "成都 · 夜景",
+    "en": "Chengdu · After dark",
+    "title": "Anshun Bridge Jin River Chengdu night 2026 dllu.jpg",
+    "author": "Daniel Lu ( User:dllu )",
+    "authorUrl": "https://commons.wikimedia.org/wiki/User:Dllu",
+    "source": "https://commons.wikimedia.org/wiki/File:Anshun_Bridge_Jin_River_Chengdu_night_2026_dllu.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  }
+}

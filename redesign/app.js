@@ -35,6 +35,10 @@ const paths = {
 const icon = name => `<svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`
 const link = (href, text, type = 'primary') => `<a class="btn ${type}" href="#${href}">${text}</a>`
 const art = (id, cls = '') => `<img class="${cls}" src="./assets/${id}.svg" alt="">`
+// Discovery imagery is real photography. The itinerary artwork stays illustrative.
+const placePhoto = (p, index, featured) => `<img class="place-photo" src="./assets/photos/${p.id}.webp"
+      alt="${esc(t('实景：', 'Photograph of ') + local(p).name)}" width="800" height="400"
+      loading="${featured && index === 0 ? 'eager' : 'lazy'}" decoding="async">`
 const pageHead = (kicker, title, intro) => `<header class="page-head"><div class="eyebrow">${kicker}</div><h1>${title}</h1><p>${intro}</p></header>`
 const empty = (title, body, action = '') => `<div class="empty panel"><h2>${title}</h2><p>${body}</p>${action}</div>`
 const createLink = () => link('create', t('创建行程', 'Plan a trip') + icon('arrow'))
@@ -62,7 +66,7 @@ function frame(page) {
     <nav class="main-nav" aria-label="${t('主导航', 'Main')}">${Object.entries(nav).map(([id, title]) =>
       `<a href="#${id}" ${current === id ? 'aria-current="page"' : ''}>${icon(id)}<span>${title}</span></a>`).join('')}</nav>
     <button class="lang-switch" data-lang="${t('en', 'zh')}" aria-label="${t('Switch to English', '切换到中文')}">${icon('lang')}${t('EN', '中文')}</button>`
-  $('.site-footer').innerHTML = `<span>TravelChart</span><span>${notice()}</span>`
+  $('.site-footer').innerHTML = `<span>TravelChart</span><span>${notice()}</span><a href="./photo-credits.html">${t('照片来源', 'Photo credits')}</a>`
 }
 
 function explore() {
@@ -87,7 +91,7 @@ function results() {
   $('#results').innerHTML = !list.length ? empty(t('没有匹配的地点', 'No matching places'),
     t('换个关键词，或清除筛选查看全部示例。', 'Try another keyword or clear filters to see all places.'),
     `<button class="btn secondary" data-action="reset">${t('清除筛选', 'Clear filters')}</button>`) :
-    `<div class="place-grid">${list.map(p => `<article class="place-card">${art(p.id)}
+    `<div class="place-grid">${list.map((p, index) => `<article class="place-card">${placePhoto(p, index, featured)}
       <div class="place-body"><div class="meta">${cityName(p.city)} · ${local(p).tag}</div>
       <h3>${local(p).name}</h3><p>${local(p).description}</p>
       <a class="text-link" href="#create/${p.id}" aria-label="${t('从这里出发', 'Plan from here')}: ${local(p).name}">${t('从这里出发', 'Plan from here')}${icon('arrow')}</a></div>

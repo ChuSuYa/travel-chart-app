@@ -1,4 +1,4 @@
-/* TravelChart — a pocket atlas. All chart and postcard artwork lives locally. */
+/* TravelChart — a pocket atlas. All photographs and illustrations are served locally. */
 :root {
   --paper: #f6f6ef;
   --card: #fffef9;
@@ -72,6 +72,14 @@ main { flex: 1; padding-block: clamp(14px, 1.9vw, 28px) clamp(38px, 5vw, 76px) }
 .lang-switch { border-radius: 28px; height: 40px; padding: 0 14px; font-size: 14px }
 .site-footer { border-top: 1px solid var(--line); gap: 7px; color: var(--muted); font-size: 13px; padding-block: 23px 32px }
 .site-footer span:first-child { color: var(--ink); font-size: 16px; font-weight: 800; letter-spacing: -.05em }
+.site-footer a, .photo-credits a { color: var(--sea); text-decoration: underline; text-underline-offset: .2em }
+.photo-credits { padding-block: clamp(24px, 6vw, 72px) }
+.photo-credits .panel { margin-block: 20px; overflow-wrap: anywhere }
+.photo-credits li + li { margin-block-start: 10px }
+.photo-credits h1 small { display: block; margin-top: .25em; font-size: .45em; letter-spacing: 0 }
+.photo-credits .panel p + p { margin-block-start: .4em }
+.photo-credits .credit-title { display: block; color: var(--ink) }
+
 .btn { display: inline-flex; min-height: 47px; padding: 12px 20px }
 .primary { background: var(--ink); color: white }
 .icon-btn { height: 44px; width: 44px; flex: none }

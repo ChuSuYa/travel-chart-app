@@ -1,4 +1,4 @@
-import { cp, lstat, mkdir, mkdtemp, rename, rm } from 'node:fs/promises'
+import { cp, lstat, mkdir, mkdtemp, rename, rm, readFile, writeFile, readdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -17,6 +17,15 @@ try {
     if (info.isSymbolicLink()) throw new Error('Unsupported atlas source link: ' + path)
     await cp(from, join(staged, path), { recursive: true, filter: async entry => !(await lstat(entry)).isSymbolicLink() })
   }
+  const photoDir = join(staged, 'assets', 'photos')
+  const credits = JSON.parse(await readFile(join(photoDir, 'credits.json'), 'utf8'))
+  const expectedIds = Array.from({ length: 3 }, (_, city) =>
+    Array.from({ length: 6 }, (_, index) => ['qingdao', 'hangzhou', 'chengdu'][city] + '-' + (index + 1))).flat()
+  const ids = Object.keys(credits).sort()
+  if (ids.join(',') !== expectedIds.sort().join(',')) throw new Error('Photo credits must cover all 18 places')
+  const files = (await readdir(photoDir)).filter(name => name.endsWith('.webp')).sort()
+  if (files.join(',') !== ids.map(id => id + '.webp').join(',')) throw new Error('Photo files and credits must match')
+  await writeFile(join(staged, 'photo-credits.html'), buildCredits(credits))
   await cp(resolve(root, 'src/utils/demo-api.js'), join(staged, 'demo-api.js'))
   await rm(destination, { recursive: true, force: true })
   await rename(staged, destination)
@@ -24,4 +33,47 @@ try {
   console.log('TravelChart Atlas is ready in dist/atlas.')
 } finally {
   if (!completed) await rm(staged, { recursive: true, force: true })
+}
+
+function buildCredits(credits) {
+  const escape = value => String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char])
+  const url = (value, domain) => {
+    const parsed = new URL(value)
+    if (parsed.protocol !== 'https:' || (domain && parsed.hostname !== domain)) {
+      throw new Error('Invalid photo credit URL: ' + value)
+    }
+    return escape(parsed.href)
+  }
+  const rows = Object.values(credits).map(({ zh, en, title, author, authorUrl, source, license, licenseUrl }) => {
+    if (![zh, en, title, author, source, license, licenseUrl].every(Boolean)) throw new Error('Missing photo credit field: ' + en)
+    return `<li><strong class="credit-title">${escape(zh)} · <span lang="en">${escape(en)}</span></strong>
+    <a href="${url(source, 'commons.wikimedia.org')}">${escape(title)}</a>
+    · ${authorUrl ? `<a href="${url(authorUrl)}">${escape(author)}</a>` : escape(author)}
+    · <a href="${url(licenseUrl, 'creativecommons.org')}">${escape(license)}</a></li>`
+  }).join('\n')
+  return `<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102e39">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>照片来源 · Photo credits · TravelChart</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="shell photo-credits">
+    <a href="./#explore">返回探索首页 <span lang="en">/ Back to Explore</span></a>
+    <section class="panel">
+      <h1>照片来源 <small lang="en">Photo credits</small></h1>
+      <p>景点照片来自 Wikimedia Commons，已裁切、缩放并转换为 WebP。各照片沿用原图所列的许可，不属于项目的 MIT 代码许可。</p>
+      <p lang="en">Photographs from Wikimedia Commons were cropped, resized and converted to WebP. They retain their listed licenses and are not covered by the project's MIT code license.</p>
+      <ul>${rows}</ul>
+    </section>
+  </main>
+</body>
+</html>\n`
 }

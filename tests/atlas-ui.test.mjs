@@ -47,3 +47,22 @@ test('old UniApp envelopes and raw arrays interoperate without damaging other da
   assert.equal(map.get(key), 'corrupted saved data')
   delete globalThis.localStorage
 })
+
+test('discovery ships a distinct locally hosted photograph and source for each place', async () => {
+  const photoRoot = new URL('../redesign/assets/photos/', import.meta.url)
+  const credits = JSON.parse(await readFile(new URL('credits.json', photoRoot), 'utf8'))
+  assert.deepEqual(Object.keys(credits).sort(), places.map(p => p.id).sort())
+  const files = await Promise.all(places.map(async ({ id, en }) => {
+    const record = credits[id]
+    assert.equal(record.en, en.name)
+    assert.equal(new URL(record.source).hostname, 'commons.wikimedia.org')
+    assert.ok(record.author && record.title && /^CC(0| BY(?:-SA)? )/.test(record.license))
+    assert.equal(new URL(record.licenseUrl).hostname, 'creativecommons.org')
+    const file = await readFile(new URL(id + '.webp', photoRoot))
+    assert.equal(file.subarray(0, 4).toString(), 'RIFF')
+    assert.equal(file.subarray(8, 12).toString(), 'WEBP')
+    assert.ok(file.length > 1000 && file.length < 140_000)
+    return file
+  }))
+  assert.equal(new Set(files.map(file => file.toString('base64'))).size, places.length)
+})

@@ -19,3 +19,9 @@ Open http://localhost:4173. The demo uses static sample data for Qingdao, Hangzh
 - Use the navigation from a narrow phone screen or a keyboard. Subtle route and state transitions respect the system's reduced-motion preference.
 
 Run `node --test` for fixture, calendar, language, and backup regressions. Recheck the end-to-end guest flow in a browser at both a narrow and a wide viewport before publishing. Authenticated accounts, live API adapters, third-party travel data and native builds are outside this guest-trial release.
+
+### 景点实景照片 / Location photography
+
+首页的景点照片来自 Wikimedia Commons，打包在 `assets/photos/`，不依赖第三方图床。每张照片的原始文件、作者和许可记录在 [照片清单](assets/photos/credits.json)，构建时生成首页链接的中英照片来源页。照片做了裁切、缩放和 WebP 转换，并各自沿用原许可；项目的 MIT 代码许可不涵盖这些照片。
+
+Explore ships local photographs from Wikimedia Commons. The [photo manifest](assets/photos/credits.json) records the source, creator and license and generates the bilingual credits page during the build. Photos were cropped, resized and converted to WebP. Their individual licenses, not the code's MIT license, apply.

@@ -4,6 +4,7 @@
   "description": "途划 TravelChart 智能旅行助手",
   "main": "main.js",
   "scripts": {
+    "build:atlas": "node scripts/build-atlas.mjs",
     "dev": "uni --platform h5 --mode development",
     "dev:h5": "uni --platform h5 --mode development",
     "dev:mp-weixin": "uni --platform mp-weixin --mode development",

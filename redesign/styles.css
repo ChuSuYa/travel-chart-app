@@ -48,7 +48,7 @@ main:focus { outline: 0 }
 .shell { width: min(1160px, 100% - 2 * var(--edge)); margin-inline: auto }
 main { flex: 1; padding-block: clamp(14px, 1.9vw, 28px) clamp(38px, 5vw, 76px) }
 .site-header { border-bottom: 1px solid var(--line) }
-.header-inner, .main-nav, .main-nav a, .brand, .lang-switch, .btn, .text-link, .icon-btn, .site-footer, .actions, .more, .filters, .search-bar, .day-heading {
+.header-inner, .main-nav, .main-nav a, .brand, .lang-switch, .btn, .icon-btn, .site-footer, .actions, .more, .filters, .search-bar, .day-heading {
   display: flex; align-items: center;
 }
 .header-inner, .site-footer, .day-heading { justify-content: space-between }
@@ -96,6 +96,7 @@ main { flex: 1; padding-block: clamp(14px, 1.9vw, 28px) clamp(38px, 5vw, 76px) }
 .discovery { margin-top: clamp(32px, 3.75vw, 52px) }
 .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px }
 .section-head h2 { font-size: clamp(30px, 3vw, 42px); margin-top: 7px }
+.discovery-hint { margin-top: 6px; font-size: 14px }
 .search-bar { width: min(38%,410px); gap: 11px; padding-inline: 17px; color: var(--muted); border: 1px solid #bdcbc7; border-radius: 14px; background: var(--card); transition: .2s border-color, .2s box-shadow }
 .search-bar input { appearance: none; width: 100%; min-width: 0; height: 49px; padding: 0; outline: none; color: var(--ink); background: none; border: 0 }
 input::placeholder { color: #61747a; opacity: 1 }
@@ -111,11 +112,10 @@ input::placeholder { color: #61747a; opacity: 1 }
 .place-body :is(h2,h3) { margin-top: 6px; font-size: clamp(23px,2vw,27px) }
 .place-body p, .panel p, dialog p { margin-top: 9px; font-size: 15px }
 .place-body p { margin-bottom: 17px }
-.place-body .actions, .text-link { margin-top: auto; width: 100% }
+.place-body .actions { margin-top: auto; width: 100% }
 .place-body .actions .btn { min-height: 44px; flex: 1; padding-inline: 10px }
-.text-link { gap: 8px; color: var(--sea); font-weight: 700; font-size: 15px; padding-block: 8px; margin-bottom: -6px }
-.text-link::after { content: ""; position: absolute; inset: 0 }
-.text-link .icon, .btn .icon { transition: transform .3s var(--tween) }
+.place-entry .place-body p { margin-bottom: 0 }
+.btn .icon { transition: transform .3s var(--tween) }
 
 /* Inner pages and planner */
 .page-head { padding-block: 15px 30px }
@@ -243,8 +243,9 @@ dialog .actions { justify-content: end }
   .choice:not([aria-pressed=true]):hover, .icon-btn:hover { background: #e2eee6; color: var(--sea); border-color: #83a99a }
   .danger:hover { color: #97231b; background: #fce2d9; border-color: #dca099 }
   .primary:hover { background: var(--sea) }
-  .btn:hover .icon:last-child, .text-link:hover .icon { transform: translateX(4px) }
+  .btn:hover .icon:last-child { transform: translateX(4px) }
   .place-card:hover { transform: translateY(-4px); box-shadow: 0 13px 30px #12374d13 }
+  .place-entry:hover { border-color: var(--sea) }
 }
 .btn:active, .chip:active, .choice:active, .icon-btn:active { transform: scale(.975) }
 @media (prefers-reduced-motion: no-preference) {
@@ -259,7 +260,7 @@ dialog .actions { justify-content: end }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important }
-  .place-card:hover, .btn:hover .icon:last-child, .text-link:hover .icon { transform: none }
+  .place-card:hover, .btn:hover .icon:last-child { transform: none }
 }
 
 /* A full-width postcard with controls that never cover the landmark. */

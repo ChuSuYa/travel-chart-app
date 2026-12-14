@@ -124,7 +124,8 @@ function explore() {
     </div></section>
     <section class="discovery" aria-labelledby="discovery-title">
       <div class="section-head"><div><div class="eyebrow">${t('试用规划 · 青岛、杭州、成都', 'Trip planning · Qingdao, Hangzhou, Chengdu')}</div>
-      <h2 id="discovery-title" tabindex="-1">${t('从哪里出发？', 'Where to start?')}</h2></div>
+      <h2 id="discovery-title" tabindex="-1">${t('从哪里出发？', 'Where to start?')}</h2>
+      <p class="discovery-hint">${t('点选一个景点，把它设为行程首站。', 'Choose a place as the first stop on your trip.')}</p></div>
       <label class="search-bar">${icon('search')}<input type="search" id="search" maxlength="80" value="${esc(state.query)}" placeholder="${t('搜索城市、地点或主题', 'Search cities, places or themes')}" aria-label="${t('搜索示例地点', 'Search sample places')}"></label></div>
       <div class="filters">${choices({ '': t('全部', 'All'), ...Object.fromEntries(Object.keys(cities).map(c => [c, cityName(c)])) }, state.city, 'filter', 'chip')}</div>
       <div id="results" aria-live="polite"></div></section>`
@@ -144,11 +145,11 @@ function results() {
   $('#results').innerHTML = !list.length ? empty(t('没有匹配的地点', 'No matching places'),
     t('换个关键词，或清除筛选查看全部示例。', 'Try another keyword or clear filters to see all places.'),
     `<button class="btn secondary" data-action="reset">${t('清除筛选', 'Clear filters')}</button>`) :
-    `<div class="place-grid">${list.map((p, index) => `<article class="place-card">${placePhoto(p, index, featured)}
+    `<div class="place-grid">${list.map((p, index) => `<a class="place-card place-entry" href="#create/${p.id}"
+      aria-label="${esc(t('以' + local(p).name + '为首站', 'Start at ' + local(p).name))}">${placePhoto(p, index, featured)}
       <div class="place-body"><div class="meta">${cityName(p.city)} · ${local(p).tag}</div>
-      <h3>${local(p).name}</h3><p>${local(p).description}</p>
-      <a class="text-link" href="#create/${p.id}" aria-label="${t('从这里出发', 'Plan from here')}: ${local(p).name}">${t('从这里出发', 'Plan from here')}${icon('arrow')}</a></div>
-      </article>`).join('')}</div>
+      <h3>${local(p).name}</h3><p>${local(p).description}</p></div>
+      </a>`).join('')}</div>
     ${featured ? `<div class="more"><button class="btn secondary" data-action="all">${t('查看全部 18 个地点', 'View all 18 places')}</button></div>` : ''}`
 }
 
@@ -387,7 +388,7 @@ async function perform(button) {
   if (action === 'all') {
     state.expanded = true
     results()
-    $('.place-card:nth-child(2) a')?.focus({ preventScroll: true })
+    $('.place-grid .place-entry')?.focus()
   } else if (action === 'reset') {
     Object.assign(state, { query: '', city: '', expanded: true })
     explore()

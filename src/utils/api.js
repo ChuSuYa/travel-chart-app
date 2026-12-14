@@ -3,6 +3,10 @@
  * 统一请求封装：自动 Token 注入、双 Token 刷新、错误拦截
  */
 
+import { demoRequest } from './demo-api.js'
+
+export const isDemo = import.meta.env.VITE_TRAVELCHART_DEMO === '1'
+
 const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api'
 
 // Token 存储 key
@@ -69,6 +73,8 @@ async function refreshAccessToken() {
 }
 
 async function request(options) {
+  if (isDemo) return demoRequest(options)
+
   const { url, method = 'GET', data = {}, header = {}, skipAuth = false } = options
 
   const headers = { ...header, 'Content-Type': 'application/json' }

@@ -13,6 +13,7 @@
     </view>
 
     <view class="results">
+      <text v-if="isDemo" class="status">试用版 · 可搜青岛、杭州、成都或示例景点</text>
       <text v-if="!submittedKeyword" class="status">输入关键词开始搜索</text>
       <text v-else-if="loading && !results.length" class="status">正在搜索…</text>
       <text v-else-if="!error && !results.length" class="status">没有找到相关地点，试试其他关键词。</text>
@@ -21,6 +22,7 @@
         <text class="result-name">{{ poi.name }}</text>
         <text v-if="poi.city" class="result-city">{{ poi.city }}</text>
         <text v-if="poi.description" class="result-description">{{ poi.description }}</text>
+        <button v-if="isDemo && poi.city" class="result-plan" @click="planCity(poi.city)">规划{{ poi.city }}行程</button>
       </view>
 
       <view v-if="error" class="status">
@@ -37,7 +39,7 @@
 <script setup>
 import { ref } from 'vue'
 import { useThemeStore } from '@/store/theme.js'
-import { searchAPI } from '@/utils/api.js'
+import { isDemo, searchAPI } from '@/utils/api.js'
 
 const themeStore = useThemeStore()
 const keyword = ref('')
@@ -78,6 +80,10 @@ async function fetchPage() {
   } finally {
     loading.value = false
   }
+}
+
+function planCity(city) {
+  uni.navigateTo({ url: '/pages/create/create?destination=' + encodeURIComponent(city) })
 }
 
 function goBack() {
@@ -136,4 +142,5 @@ function goBack() {
 .result-name { font-size: 30rpx; font-weight: 600; }
 .result-city, .result-description { margin-top: 8rpx; font-size: 26rpx; color: var(--text-secondary); }
 .more { margin: 16rpx auto 0; }
+.result-plan { margin: 12rpx 0 0; padding: 0 16rpx; font-size: 25rpx; line-height: 64rpx; color: var(--text-link); background: var(--bg-input); }
 </style>

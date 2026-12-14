@@ -6,11 +6,12 @@
       <text class="nav-title">{{ plan?.title || '行程详情' }}</text>
       <view class="nav-actions">
         <text class="nav-icon-btn" @click="toggleViewMode">{{ viewMode === 'simple' ? '📋' : '📝' }}</text>
-        <text class="nav-icon-btn" @click="toShare">&#128228;</text>
+        <text v-if="!isDemo" class="nav-icon-btn" @click="toShare">&#128228;</text>
       </view>
     </view>
 
     <scroll-view class="page-scroll" scroll-y enhanced :show-scrollbar="false" v-if="plan">
+      <text class="demo-banner" v-if="isDemo">演示路线 · 仅列示例餐费，不含交通、门票或住宿；保存后可直接进入行程库。</text>
       <!-- Weather Summary Header -->
       <view class="weather-summary card-glass" @click="toWeatherDetail" v-if="planWeather">
         <view class="weather-top">
@@ -34,7 +35,7 @@
         <view class="budget-items">
           <view class="budget-item">
             <text class="budget-val">¥{{ plan.totalBudget || 0 }}</text>
-            <text class="budget-lbl">总预算</text>
+            <text class="budget-lbl">{{ isDemo ? '示例餐费' : '总预算' }}</text>
           </view>
           <view class="budget-item">
             <text class="budget-val">¥{{ plan.perDayBudget || 0 }}</text>
@@ -252,11 +253,11 @@
         <text class="action-btn-icon">🔄</text>
         <text class="action-btn-text">重新生成</text>
       </button>
-      <button class="action-btn save-btn" @click="savePlan">
+      <button class="action-btn save-btn" @click="demoSaved ? openTripLibrary() : savePlan()">
         <text class="action-btn-icon">💾</text>
-        <text class="action-btn-text">保存行程</text>
+        <text class="action-btn-text">{{ demoSaved ? '查看行程库' : '保存行程' }}</text>
       </button>
-      <button class="action-btn share-btn-primary" @click="toShare">
+      <button v-if="!isDemo" class="action-btn share-btn-primary" @click="toShare">
         <text class="action-btn-icon">📤</text>
         <text class="action-btn-text">分享</text>
       </button>
@@ -330,13 +331,14 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { usePlanStore } from '@/store/plan.js'
 import { useThemeStore } from '@/store/theme.js'
-import { planAPI, weatherAPI } from '@/utils/api.js'
+import { isDemo, planAPI, weatherAPI } from '@/utils/api.js'
 
 const planStore = usePlanStore()
 const themeStore = useThemeStore()
 
 const themeClass = computed(() => themeStore.isDark ? 'theme-dark' : 'theme-light')
 const plan = computed(() => planStore.currentPlan)
+const demoSaved = computed(() => isDemo && plan.value?.status === 'saved')
 
 // State
 const viewMode = ref('simple') // 'simple' | 'detailed'
@@ -461,7 +463,7 @@ function getDayMeals(dayData) {
 }
 
 function getTransportGuidance(prevItem, currentItem) {
-  if (!prevItem || !currentItem) return null
+  if (isDemo || !prevItem || !currentItem) return null
   // If plan_json provides transport info
   if (currentItem.transport) {
     return currentItem.transport
@@ -535,6 +537,7 @@ function toggleViewMode() {
 async function loadPlanData() {
   // If we have a planId from route, load it
   if (planIdFromRoute.value && (!plan.value || plan.value.planId !== planIdFromRoute.value)) {
+    planStore.setCurrentPlan(null)
     try {
       const data = await planAPI.getPlanDetail(planIdFromRoute.value)
       if (data) {
@@ -571,7 +574,8 @@ async function savePlan() {
     return
   }
   try {
-    await planAPI.savePlan(planId, { status: 'SAVED' })
+    const saved = await planAPI.savePlan(planId, { status: 'SAVED' })
+    if (isDemo && saved) planStore.setCurrentPlan(saved)
     uni.showToast({ title: '已保存', icon: 'success' })
   } catch (e) {
     uni.showToast({ title: e.message || '保存失败', icon: 'none' })
@@ -606,7 +610,10 @@ async function doRegenerate() {
 }
 
 // Navigation
-function goBack() { uni.navigateBack() }
+function goBack() {
+  uni.navigateBack({ fail: () => uni.switchTab({ url: '/pages/index/index' }) })
+}
+function openTripLibrary() { uni.switchTab({ url: '/pages/trips/trips' }) }
 function goHome() { uni.switchTab({ url: '/pages/index/index' }) }
 function toShare() {
   const planId = planIdFromRoute.value || plan.value?.planId
@@ -642,6 +649,8 @@ watch(() => plan.value, (newPlan) => {
 
 <style lang="scss" scoped>
 @import '@/common/global.scss';
+
+.demo-banner { display: block; margin: 16px; padding: 12px; border-radius: 12px; color: var(--text-primary); background: var(--bg-input); font-size: 14px; line-height: 1.45; }
 
 .plan-page {
   min-height: 100vh;

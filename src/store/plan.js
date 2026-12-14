@@ -26,6 +26,9 @@ export const usePlanStore = defineStore('plan', {
     }
   },
   actions: {
+    setCurrentPlan(plan) {
+      this.currentPlan = plan
+    },
     async generatePlan(preferences) {
       this.loading = true
       try {

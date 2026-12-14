@@ -173,7 +173,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
 import { useThemeStore } from '@/store/theme.js'
 import { planAPI, shareAPI } from '@/utils/api.js'
 
@@ -448,7 +449,8 @@ async function doDelete() {
 async function cloneTrip(trip) {
   swipedTripId.value = null
   try {
-    const cloned = await planAPI.clonePlan(trip.id || trip.planId)
+    await planAPI.clonePlan(trip.id || trip.planId)
+    await loadData(true)
     uni.showToast({ title: '已克隆到规划中', icon: 'success' })
   } catch (e) {
     uni.showToast({ title: e.message || '克隆失败', icon: 'none' })
@@ -468,7 +470,7 @@ function goCreate() {
 }
 
 // Init
-onMounted(() => {
+onShow(() => {
   loadData(true)
   loadTabCounts()
 })

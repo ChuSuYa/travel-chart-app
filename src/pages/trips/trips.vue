@@ -45,6 +45,13 @@
         </view>
       </view>
 
+      <!-- Load Error -->
+      <view class="empty-state" v-else-if="initialError">
+        <text class="empty-text">行程加载失败</text>
+        <text class="empty-sub">请稍后重试</text>
+        <button class="btn-primary empty-cta" @click="reloadTrips">重新加载</button>
+      </view>
+
       <!-- Empty State -->
       <view class="empty-state" v-else-if="!loading && list.length === 0">
         <view class="empty-illustration">
@@ -154,6 +161,7 @@
         <!-- Load More -->
         <view class="load-more" v-if="list.length > 0">
           <text class="load-more-text" v-if="loadingMore">加载中...</text>
+          <button v-else-if="loadMoreError" class="load-more-retry" @click="retryLoadMore">加载更多失败，点击重试</button>
           <text class="load-more-text" v-else-if="!hasMore">— 没有更多了 —</text>
           <text class="load-more-text" v-else>上拉加载更多</text>
         </view>
@@ -177,10 +185,11 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useThemeStore } from '@/store/theme.js'
 import { isDemo, planAPI } from '@/utils/api.js'
+import { useTripList } from './useTripList.mjs'
 
 const themeStore = useThemeStore()
 const themeClass = computed(() => themeStore.isDark ? 'theme-dark' : 'theme-light')
@@ -195,12 +204,10 @@ const currentTab = ref('planning')
 const tabCounts = ref({})
 
 // List state
-const list = ref([])
-const loading = ref(false)
-const loadingMore = ref(false)
-const page = ref(1)
-const hasMore = ref(true)
-const refresherTriggered = ref(false)
+const {
+  list, loading, loadingMore, hasMore, refresherTriggered, initialError, loadMoreError,
+  reload, loadMore
+} = useTripList((params) => planAPI.listPlans(params))
 
 // Swipe state
 const swipedTripId = ref(null)
@@ -310,52 +317,6 @@ function formatDateRange(trip) {
   return '日期待定'
 }
 
-// Load data
-async function loadData(reset = false) {
-  if (reset) {
-    page.value = 1
-    hasMore.value = true
-    list.value = []
-  }
-
-  if (loading.value) return
-
-  if (reset) {
-    loading.value = true
-  } else {
-    loadingMore.value = true
-  }
-
-  try {
-    const statusMap = {
-      planning: 'planning',
-      traveled: 'traveled',
-      shared: 'shared'
-    }
-    const data = await planAPI.listPlans({
-      status: statusMap[currentTab.value],
-      page: page.value,
-      size: 20
-    })
-    const records = data?.records || data || []
-    if (reset) {
-      list.value = records
-    } else {
-      list.value.push(...records)
-    }
-    hasMore.value = records.length >= 20
-    page.value++
-  } catch (e) {
-    if (reset) {
-      list.value = []
-    }
-    console.error('Failed to load trips:', e)
-  } finally {
-    loading.value = false
-    loadingMore.value = false
-  }
-}
-
 // Load tab counts
 async function loadTabCounts() {
   try {
@@ -377,20 +338,25 @@ function switchTab(key) {
   if (currentTab.value === key) return
   currentTab.value = key
   swipedTripId.value = null
-  loadData(true)
+  reloadTrips()
+}
+
+function reloadTrips() {
+  return reload(currentTab.value)
 }
 
 // Pull to refresh
-async function onRefresh() {
-  refresherTriggered.value = true
-  await loadData(true)
-  refresherTriggered.value = false
+function onRefresh() {
+  return reload(currentTab.value, { refresh: true })
 }
 
-// Load more
+// Load more; after a failure, wait for an explicit retry rather than looping on scroll.
 function onLoadMore() {
-  if (!hasMore.value || loadingMore.value || loading.value) return
-  loadData(false)
+  if (!loadMoreError.value) retryLoadMore()
+}
+
+function retryLoadMore() {
+  return loadMore(currentTab.value)
 }
 
 // Touch handlers for swipe
@@ -460,7 +426,7 @@ async function cloneTrip(trip) {
   swipedTripId.value = null
   try {
     await planAPI.clonePlan(trip.id || trip.planId)
-    await loadData(true)
+    await reloadTrips()
     uni.showToast({ title: '已克隆到规划中', icon: 'success' })
   } catch (e) {
     uni.showToast({ title: e.message || '复制失败', icon: 'none' })
@@ -483,7 +449,7 @@ function goCreate() {
 
 // Init
 onShow(() => {
-  loadData(true)
+  reloadTrips()
   loadTabCounts()
 })
 </script>
@@ -876,6 +842,12 @@ onShow(() => {
 .load-more {
   text-align: center;
   padding: 32rpx 0;
+  .load-more-retry {
+    width: fit-content;
+    font-size: 24rpx;
+    color: var(--text-link);
+    background: var(--bg-input);
+  }
   .load-more-text {
     font-size: 24rpx;
     color: var(--text-tertiary);

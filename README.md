@@ -11,6 +11,18 @@ npm run dev:h5
 
 生产构建：`npm run build:h5`。如需连接本地或已部署的后端，按环境配置 `VITE_API_BASE_URL`；未设置时的默认值为 `http://localhost:8080/api`。
 
+## 提交前检查
+
+使用 Node.js 24 和 npm：
+
+```sh
+npm ci
+npm test           # 运行 Node.js 测试
+npm run check:h5   # 运行测试，再依次构建普通版和免登录试用版
+```
+
+两种构建共用 `dist/build/h5`，因此检查通过后目录中保留的是试用版。如需普通版产物，再运行 `npm run build:h5`。目标分支为 `master` 或 `preview/h5-trial` 的拉取请求会自动执行同样的检查，不会部署。
+
 ## 许可范围
 
 本仓库由项目维护者有权授权的原创软件和相关文档采用 [MIT License](LICENSE)。第三方依赖继续适用各自的许可。

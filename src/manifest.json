@@ -60,6 +60,7 @@
     }
   },
   "h5": {
+    "uniStatistics": { "enable": false },
     "title": "途划 TravelChart",
     "favicon": "/static/icon-192.png",
     "router": {

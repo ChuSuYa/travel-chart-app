@@ -1,5 +1,11 @@
 <template>
   <view class="login-page" :class="themeClass">
+    <view v-if="isDemo" class="trial-login-note card-glass">
+      <text class="trial-login-title">试用版无需登录</text>
+      <text>这个版本不接收手机号、验证码或密码。请直接返回首页试用。</text>
+      <button class="trial-login-back" @click="backToTrial">返回试用首页</button>
+    </view>
+    <template v-else>
     <!-- 装饰背景 -->
     <view class="bg-decoration">
       <view class="circle circle-1"></view>
@@ -106,12 +112,16 @@
       <text class="agreement-text">和</text>
       <text class="agreement-link" @click="openAgreement('privacy')">《隐私政策》</text>
     </view>
+    </template>
   </view>
 </template>
 
 <script setup>
 import { ref } from 'vue'
 import { useUserStore } from '@/store/user.js'
+import { isDemo } from '@/utils/api.js'
+
+function backToTrial() { uni.switchTab({ url: '/pages/index/index' }) }
 
 const userStore = useUserStore()
 const loginMode = ref('sms')
@@ -208,6 +218,10 @@ async function handleWechatLogin() {
 </script>
 
 <style lang="scss" scoped>
+.trial-login-note { width: min(85%, 440px); padding: 22px; margin: 50px auto; border-radius: 18px; color: var(--text-primary); line-height: 1.55; }
+.trial-login-title { display: block; font-size: 24px; font-weight: 700; margin-bottom: 12px; }
+.trial-login-back { margin: 16px 0 0; font-size: 15px; color: var(--text-link); background: var(--bg-input); }
+
 .login-page {
   min-height: 100vh;
   background: var(--bg-page);

@@ -11,3 +11,6 @@ unpackage/
 # OS
 .DS_Store
 Thumbs.db
+
+# Temporary UniApp source for the isolated H5 trial build
+/.trial-src-*/

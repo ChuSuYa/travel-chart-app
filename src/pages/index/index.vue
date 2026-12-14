@@ -10,6 +10,19 @@
     </view>
 
     <scroll-view class="page-scroll" scroll-y enhanced :show-scrollbar="false">
+      <view class="trial-card" v-if="isDemo">
+        <text class="trial-kicker">无需登录 · H5 试用</text>
+        <text class="trial-title">从一个目的地开始</text>
+        <text class="trial-desc">用青岛、杭州、成都的示例景点，探索并保存 1 到 3 天的行程。行程只保存在当前浏览器，不会上传。</text>
+        <view class="trial-actions">
+          <button class="trial-primary" @click="openCreate">创建行程</button>
+          <button class="trial-secondary" @click="onSearchTap">搜索示例景点</button>
+        </view>
+        <view class="trial-cities">
+          <button v-for="city in demoPreviewCities" :key="city" @click="onBannerTap({cityName: city})">{{ city }}</button>
+        </view>
+        <text class="trial-note">示例路线不含实时天气、交通或报价。</text>
+      </view>
       <!-- Banner Carousel -->
       <view class="banner-section" v-if="banners.length > 0">
         <swiper class="banner-swiper" :autoplay="true" :interval="4000" :duration="500" circular indicator-dots>
@@ -78,7 +91,8 @@
 import { ref, computed, onMounted } from 'vue'
 import { useThemeStore } from '@/store/theme.js'
 import { useUserStore } from '@/store/user.js'
-import { homeAPI } from '@/utils/api.js'
+import { homeAPI, isDemo } from '@/utils/api.js'
+import { demoPreviewCities } from '@/utils/demo-api.js'
 
 const themeStore = useThemeStore()
 const userStore = useUserStore()
@@ -100,6 +114,8 @@ function getCategoryIcon(id) {
 onMounted(async () => {
   const systemInfo = uni.getSystemInfoSync()
   statusBarHeight.value = systemInfo.statusBarHeight || 44
+
+  if (isDemo) return
 
   if (!userStore.isLoggedIn) {
     const token = uni.getStorageSync('travelchart_access_token')
@@ -123,8 +139,11 @@ onMounted(async () => {
   }
 })
 
-function onSearchTap() {
+function openCreate() {
   uni.navigateTo({ url: '/pages/create/create' })
+}
+function onSearchTap() {
+  uni.navigateTo({ url: '/pages/search/search' })
 }
 function onBannerTap(banner) {
   if (banner.cityName) {
@@ -168,6 +187,21 @@ function onMoreTap() {
 </script>
 
 <style lang="scss" scoped>
+.trial-card {
+  width: calc(100% - 40px); max-width: 630px; margin: 18px auto;
+  padding: clamp(22px, 6vw, 52px); box-sizing: border-box; border-radius: 26px;
+  background: radial-gradient(at 95% 5%, #286665, transparent 62%), #153b43;
+  color: #faf9ee; box-shadow: 0 12px 25px #17384022;
+}
+.trial-kicker { color: #d9eea9; font-size: 14px; font-weight: 700; }
+.trial-title { display: block; margin: 16px 0 8px; font-size: clamp(28px, 6vw, 48px); font-weight: 800; line-height: 1.1; }
+.trial-desc { display: block; max-width: 390px; font-size: 16px; line-height: 1.65; }
+.trial-actions, .trial-cities { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 19px; }
+.trial-actions button, .trial-cities button { margin: 0; font-size: 15px; font-weight: 700; padding: 0 15px; line-height: 42px; border-radius: 10px; }
+.trial-primary { background: #d9eea9; color: #18353b; }
+.trial-secondary, .trial-cities button { background: #ffffff16; color: #fff; border: 1px solid #ffffff50; }
+.trial-note { display: block; margin-top: 19px; font-size: 14px; color: #dfebe6; }
+
 .index-page {
   min-height: 100vh;
   background: var(--bg-page);

@@ -45,7 +45,7 @@
           <view class="step-content">
             <!-- Destination label -->
             <text class="step-heading">想去哪里？</text>
-            <text class="step-desc">选择一个或多个目的地，或直接描述你的想法</text>
+            <text class="step-desc">{{ isDemo ? '选择一个示例城市，体验 1 到 3 天的单城规划' : '选择一个或多个目的地，或直接描述你的想法' }}</text>
 
             <!-- City tag list -->
             <view class="city-tag-section">
@@ -80,8 +80,12 @@
               </view>
             </view>
 
+            <view v-if="pinnedPoi" class="pinned-poi">
+              <text>已选景点：{{ pinnedPoi.name }}（第 1 天第一站）</text>
+              <button class="remove-poi" @click="pinnedPoi = null">移除景点</button>
+            </view>
             <!-- Free text input -->
-            <view class="free-text-section">
+            <view class="free-text-section" v-if="!isDemo">
               <textarea
                 class="free-text-input"
                 v-model="formData.freeText"
@@ -415,13 +419,17 @@
           <view class="step-content">
             <!-- Review summary -->
             <text class="step-heading">确认信息</text>
-            <text class="step-desc">检查你的旅行偏好，确认后开始生成</text>
+            <text class="step-desc">{{ isDemo ? '示例路线按城市、天数和节奏生成；其他偏好不影响本次试用结果。' : '检查你的旅行偏好，确认后开始生成' }}</text>
 
             <!-- Summary card -->
             <view class="review-card" v-if="!isGenerating">
               <view class="review-section">
                 <text class="review-label">目的地</text>
                 <text class="review-value">{{ formData.destinations.join('、') || '未选择' }}</text>
+              </view>
+              <view v-if="pinnedPoi" class="review-section">
+                <text class="review-label">第 1 天第一站</text>
+                <text class="review-value">{{ pinnedPoi.name }}</text>
               </view>
               <view class="review-section">
                 <text class="review-label">日期</text>
@@ -465,7 +473,7 @@
                 <text class="gen-icon">&#9992;&#65039;</text>
               </view>
               <text class="gen-slogan">{{ currentGenSlogan }}</text>
-              <text class="gen-subtitle">AI 正在为你智能规划行程...</text>
+              <text class="gen-subtitle">{{ isDemo ? '正在整理示例行程…' : 'AI 正在为你智能规划行程...' }}</text>
               <view class="gen-progress-bar">
                 <view class="gen-progress-fill" :style="{ width: genProgress + '%' }" />
               </view>
@@ -518,7 +526,9 @@
             <text v-if="day" class="cal-day-text">{{ day }}</text>
           </view>
         </view>
-        <view class="cal-tip" v-if="calTempStart && !calTempEnd">请选择返程日期</view>
+        <view class="cal-tip" v-if="calRangeWarning">{{ calRangeWarning }}</view>
+        <view class="cal-tip" v-else-if="isDemo">试用版支持 1 到 3 天，只选一天可直接确认。</view>
+        <view class="cal-tip" v-else-if="calTempStart && !calTempEnd">请选择返程日期</view>
         <view class="cal-footer">
           <text class="cal-btn cal-cancel" @click="closeCalendar">取消</text>
           <text class="cal-btn cal-confirm" @click="confirmCalendar">确认</text>
@@ -555,7 +565,8 @@
 <script setup>
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useThemeStore } from '@/store/theme.js'
-import { planAPI } from '@/utils/api.js'
+import { isDemo, planAPI } from '@/utils/api.js'
+import { demoCalendarSpan, demoMaxDays, getDemoPoi } from '@/utils/demo-api.js'
 
 const themeStore = useThemeStore()
 const themeClass = computed(() => themeStore.isDark ? 'theme-dark' : 'theme-light')
@@ -564,6 +575,7 @@ const themeClass = computed(() => themeStore.isDark ? 'theme-dark' : 'theme-ligh
 const statusBarHeight = ref(44)
 const swiperHeight = ref(600)
 const currentStep = ref(0)
+const pinnedPoi = ref(null)
 const isGenerating = ref(false)
 const genProgress = ref(0)
 const genError = ref('')
@@ -573,7 +585,7 @@ let sloganTimer = null
 
 const stepLabels = ['目的地', '出行人员', '偏好设置', '确认生成']
 
-const genSlogans = [
+const genSlogans = isDemo ? ['准备示例路线…'] : [
   '世界那么大，我们帮你规划...',
   'AI 正在分析最佳路线...',
   '正在匹配你的出行偏好...',
@@ -593,7 +605,7 @@ const formData = reactive({
   freeText: '',
   dateRange: ['', ''],
   travelers: {
-    adults: 0,
+    adults: isDemo ? 1 : 0,
     children: 0,
     teens: 0,
     seniors: 0
@@ -626,7 +638,9 @@ const childAges = ref([])
 const teenAges = ref([])
 
 // ============ OPTIONS ============
-const popularCities = [
+const popularCities = isDemo ? [
+  { name: '青岛', icon: '🌊' }, { name: '杭州', icon: '🍃' }, { name: '成都', icon: '🐼' }
+] : [
   { name: '北京', icon: '🏛️' },
   { name: '上海', icon: '🌃' },
   { name: '杭州', icon: '🏞️' },
@@ -745,6 +759,7 @@ const calYear = ref(2026)
 const calMonth = ref(7)
 const calTempStart = ref('')
 const calTempEnd = ref('')
+const calRangeWarning = ref('')
 const weekdays = ['日', '一', '二', '三', '四', '五', '六']
 const now = new Date()
 const todayYear = now.getFullYear()
@@ -765,6 +780,7 @@ function openCalendar() {
   calMonth.value = todayMonth
   calTempStart.value = formData.dateRange[0] || ''
   calTempEnd.value = formData.dateRange[1] || ''
+  calRangeWarning.value = ''
   showCalendar.value = true
 }
 
@@ -775,6 +791,7 @@ function formatDate(y, m, d) {
 function selectDay(day) {
   if (!day) return
   const clicked = formatDate(calYear.value, calMonth.value, day)
+  calRangeWarning.value = ''
   if (!calTempStart.value || (calTempStart.value && calTempEnd.value)) {
     calTempStart.value = clicked
     calTempEnd.value = ''
@@ -782,6 +799,8 @@ function selectDay(day) {
     if (clicked < calTempStart.value) {
       calTempStart.value = clicked
       calTempEnd.value = ''
+    } else if (isDemo && demoCalendarSpan(calTempStart.value, clicked) > demoMaxDays) {
+      calRangeWarning.value = '试用版最多 3 天，请选择更早的返程日期。'
     } else {
       calTempEnd.value = clicked
     }
@@ -789,9 +808,10 @@ function selectDay(day) {
 }
 
 function confirmCalendar() {
+  if (calRangeWarning.value) return
   if (calTempStart.value) {
     formData.dateRange[0] = calTempStart.value
-    formData.dateRange[1] = calTempEnd.value || ''
+    formData.dateRange[1] = calTempEnd.value || (isDemo ? calTempStart.value : '')
   }
   showCalendar.value = false
 }
@@ -887,6 +907,11 @@ function handleBack() {
 
 // Step 1: Cities
 function toggleCity(city) {
+  if (isDemo) {
+    formData.destinations = formData.destinations[0] === city ? [] : [city]
+    if (pinnedPoi.value?.city !== formData.destinations[0]) pinnedPoi.value = null
+    return
+  }
   const idx = formData.destinations.indexOf(city)
   if (idx >= 0) {
     formData.destinations.splice(idx, 1)
@@ -1004,6 +1029,8 @@ function buildRequestPayload() {
     accommodation: { ...formData.accommodation }
   }
 
+  if (isDemo && pinnedPoi.value) payload.pinnedPoiId = pinnedPoi.value.id
+
   // Include child ages if any
   if (childAges.value.length > 0) {
     payload.childAges = [...childAges.value]
@@ -1091,6 +1118,7 @@ function stopGenAnimation() {
 
 // ============ LIFECYCLE ============
 onMounted(() => {
+  if (isDemo) selectDays(2)
   const systemInfo = uni.getSystemInfoSync()
   statusBarHeight.value = systemInfo.statusBarHeight || 44
 
@@ -1118,6 +1146,13 @@ onMounted(() => {
         formData.destinations = [options.destination]
       }
     }
+    if (isDemo && options.demoPoiId) {
+      const poi = getDemoPoi(options.demoPoiId)
+      if (poi) {
+        pinnedPoi.value = poi
+        formData.destinations = [poi.city]
+      }
+    }
     if (options.theme) {
       formData.themes = [options.theme]
     }
@@ -1134,6 +1169,16 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
+.pinned-poi {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  padding: 12px; margin: 12px 0; border-radius: 10px;
+  color: var(--text-primary); background: var(--bg-input); font-size: 14px;
+}
+.remove-poi {
+  margin: 0; padding: 0 12px; min-height: 40px; line-height: 40px;
+  color: var(--text-link); background: var(--bg-card-solid); font-size: 14px;
+}
+
 .create-page {
   min-height: 100vh;
   background: var(--bg-page);

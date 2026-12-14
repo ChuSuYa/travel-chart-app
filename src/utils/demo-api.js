@@ -146,7 +146,7 @@ export async function demoRequest({ url, method = 'GET', data = {} }) {
     if (action === 'weather') return null
     if (action === 'clone' && method === 'POST') {
       const copy = makePlan({ destinations: plan.destinations, dateRange: plan.dateRange, pace: plan.pace, pinnedPoiId: plan.pinnedPoiId, travelers: { adults: plan.travelerCount } })
-      return putPlan({ ...copy, status: 'saved' })
+      return putPlan({ ...copy, title: plan.title.replace(/（副本）$/, '') + '（副本）', status: 'saved' })
     }
     if (action === 'regenerate' && method === 'POST') return makePlan(data, plan)
     if (!action && method === 'PUT') return putPlan({ ...plan, status: 'saved', updatedAt: new Date().toISOString() })

@@ -19,7 +19,7 @@
         <text class="tab-text">{{ tab.label }}</text>
         <text class="tab-count" v-if="tabCounts[tab.key]">{{ tabCounts[tab.key] }}</text>
       </view>
-      <view class="tab-indicator" :style="{ left: indicatorLeft }"></view>
+      <view v-if="!isDemo" class="tab-indicator" :style="{ left: indicatorLeft }"></view>
     </view>
 
     <!-- Scrollable Content -->
@@ -71,7 +71,7 @@
             @touchend="onTouchEnd($event, trip)"
           >
             <!-- Swipe Background Actions -->
-            <view class="swipe-actions">
+            <view v-if="!isDemo" class="swipe-actions">
               <view class="swipe-action action-delete" @click.stop="confirmDelete(trip)">
                 <text class="action-icon">🗑</text>
                 <text class="action-label">删除</text>
@@ -145,6 +145,10 @@
               </view>
             </view>
           </view>
+          <view v-if="isDemo" class="demo-trip-actions">
+            <button :disabled="cloningTrip" @click="cloneTrip(trip)">复制行程</button>
+            <button @click="confirmDelete(trip)">删除行程</button>
+          </view>
         </view>
 
         <!-- Load More -->
@@ -176,13 +180,13 @@
 import { ref, computed, watch } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { useThemeStore } from '@/store/theme.js'
-import { planAPI, shareAPI } from '@/utils/api.js'
+import { isDemo, planAPI } from '@/utils/api.js'
 
 const themeStore = useThemeStore()
 const themeClass = computed(() => themeStore.isDark ? 'theme-dark' : 'theme-light')
 
 // Tabs
-const tabs = [
+const tabs = isDemo ? [{ key: 'planning', label: '本机已保存' }] : [
   { key: 'planning', label: '规划中' },
   { key: 'traveled', label: '已出行' },
   { key: 'shared', label: '已分享' }
@@ -207,6 +211,7 @@ const touchMoved = ref(false)
 // Delete modal
 const deleteModalVisible = ref(false)
 const tripToDelete = ref(null)
+const cloningTrip = ref(false)
 
 // Tab indicator position
 const indicatorLeft = computed(() => {
@@ -390,12 +395,14 @@ function onLoadMore() {
 
 // Touch handlers for swipe
 function onTouchStart(e, trip) {
+  if (isDemo) return
   touchStartX.value = e.touches[0].clientX
   touchStartY.value = e.touches[0].clientY
   touchMoved.value = false
 }
 
 function onTouchMove(e, trip) {
+  if (isDemo) return
   const dx = e.touches[0].clientX - touchStartX.value
   const dy = e.touches[0].clientY - touchStartY.value
 
@@ -433,6 +440,7 @@ function confirmDelete(trip) {
 async function doDelete() {
   const trip = tripToDelete.value
   if (!trip) return
+  tripToDelete.value = null
   try {
     await planAPI.deletePlan(trip.id || trip.planId)
     list.value = list.value.filter(t => (t.id || t.planId) !== (trip.id || trip.planId))
@@ -447,13 +455,17 @@ async function doDelete() {
 }
 
 async function cloneTrip(trip) {
+  if (cloningTrip.value) return
+  cloningTrip.value = true
   swipedTripId.value = null
   try {
     await planAPI.clonePlan(trip.id || trip.planId)
     await loadData(true)
     uni.showToast({ title: '已克隆到规划中', icon: 'success' })
   } catch (e) {
-    uni.showToast({ title: e.message || '克隆失败', icon: 'none' })
+    uni.showToast({ title: e.message || '复制失败', icon: 'none' })
+  } finally {
+    cloningTrip.value = false
   }
 }
 
@@ -479,6 +491,8 @@ onShow(() => {
 <style lang="scss" scoped>
 @import '@/common/global.scss';
 
+.demo-trip-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+.demo-trip-actions button { margin: 0; min-height: 42px; padding: 0 12px; line-height: 42px; font-size: 14px; color: var(--text-link); background: var(--bg-input); }
 .trips-page {
   min-height: 100vh;
   background: var(--bg-page);

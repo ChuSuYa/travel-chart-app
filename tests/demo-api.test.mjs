@@ -10,6 +10,7 @@ globalThis.uni = {
   setStorageSync: (key, value) => store.set(key, structuredClone(value))
 }
 const call = (url, data = {}, method = 'GET') => demoRequest({ url, method, data })
+const planTitleWithCopySuffix = title => title + '（副本）'
 
 test('sample search accepts whitespace, filters, paginates and reports empty results', async () => {
   const all = await call('/search/poi', { keyword: '  青岛  ', size: 2 })
@@ -36,6 +37,7 @@ test('plan stays out of the library until saved, and can be reopened, cloned and
   const cloned = await call('/plan/' + draft.id + '/clone', {}, 'POST')
   assert.notEqual(cloned.id, draft.id)
   assert.equal(cloned.status, 'saved')
+  assert.equal(cloned.title, planTitleWithCopySuffix(draft.title))
   assert.equal((await call('/plan/list', { status: 'traveled' })).total, 0)
   await call('/plan/' + draft.id, {}, 'DELETE')
   await assert.rejects(call('/plan/' + draft.id), /未在此浏览器找到/)

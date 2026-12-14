@@ -13,6 +13,7 @@
     <scroll-view class="page-scroll" scroll-y enhanced :show-scrollbar="false" v-if="plan">
       <text class="demo-banner" v-if="isDemo">演示路线 · 仅列示例餐费，不含交通、门票或住宿；保存后可直接进入行程库。</text>
       <text class="demo-banner" v-if="isDemo && plan.pinnedPoiName">已保留自选景点：{{ plan.pinnedPoiName }}，第 1 天第一站。</text>
+      <button v-if="isDemo && parsedDays.length" class="export-preview-button" @click="openItineraryExport">导出行程文本</button>
       <!-- Weather Summary Header -->
       <view class="weather-summary card-glass" @click="toWeatherDetail" v-if="planWeather">
         <view class="weather-top">
@@ -277,6 +278,19 @@
       </button>
     </view>
 
+    <view v-if="exportVisible" class="modal-overlay" @click="exportVisible = false">
+      <view class="modal-sheet card" @click.stop>
+        <text class="sheet-title">行程文本</text>
+        <text class="export-caption">可复制到备忘录或发给同行人。途划不会自动发送。</text>
+        <textarea v-model="exportText" class="export-text" :maxlength="-1" />
+        <text v-if="exportNotice" class="export-caption">{{ exportNotice }}</text>
+        <view class="export-actions">
+          <button class="btn-secondary" @click="exportVisible = false">关闭预览</button>
+          <button class="btn-primary" :disabled="!exportText.trim()" @click="copyItineraryExport">复制文本</button>
+        </view>
+      </view>
+    </view>
+
     <!-- Regenerate Preferences Modal -->
     <view class="modal-overlay" v-if="showRegenerateModal" @click="showRegenerateModal = false">
       <view class="modal-sheet card" @click.stop>
@@ -346,6 +360,7 @@ import { onLoad } from '@dcloudio/uni-app'
 import { usePlanStore } from '@/store/plan.js'
 import { useThemeStore } from '@/store/theme.js'
 import { isDemo, planAPI, weatherAPI } from '@/utils/api.js'
+import { itineraryToText } from '@/utils/export-itinerary.mjs'
 
 const planStore = usePlanStore()
 const themeStore = useThemeStore()
@@ -363,6 +378,9 @@ const regenerating = ref(false)
 const planIdFromRoute = ref('')
 const planLoading = ref(false)
 const planLoadFailed = ref(false)
+const exportVisible = ref(false)
+const exportText = ref('')
+const exportNotice = ref('')
 
 // Regenerate preferences
 const paces = [
@@ -632,6 +650,25 @@ async function doRegenerate() {
   }
 }
 
+function openItineraryExport() {
+  const result = itineraryToText(plan.value, parsedDays.value)
+  if (!result) return
+  exportText.value = result
+  exportNotice.value = ''
+  exportVisible.value = true
+}
+
+function copyItineraryExport() {
+  const data = exportText.value.trim()
+  if (!data) return
+  uni.setClipboardData({
+    data,
+    showToast: false,
+    success: () => { exportNotice.value = '已复制到剪贴板。' },
+    fail: () => { exportNotice.value = '当前浏览器未允许访问剪贴板。可选中上方文字手动复制。' }
+  })
+}
+
 // Navigation
 function goBack() {
   uni.navigateBack({ fail: () => uni.switchTab({ url: '/pages/index/index' }) })
@@ -673,6 +710,11 @@ watch(() => plan.value, (newPlan) => {
 <style lang="scss" scoped>
 @import '@/common/global.scss';
 
+.export-preview-button { display: block; margin: 0 16px 12px; min-height: 44px; color: var(--text-link); background: var(--bg-input); font-size: 15px; }
+.export-caption { display: block; margin: 8px 0 12px; font-size: 14px; line-height: 1.5; color: var(--text-secondary); }
+.export-text { box-sizing: border-box; width: 100%; height: 210px; padding: 12px; border-radius: 12px; color: var(--text-primary); background: var(--bg-input); font-size: 14px; line-height: 1.55; }
+.export-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 10px; margin-top: 12px; }
+.export-actions button { margin: 0; padding: 0 14px; min-height: 44px; font-size: 15px; }
 .demo-banner { display: block; margin: 16px; padding: 12px; border-radius: 12px; color: var(--text-primary); background: var(--bg-input); font-size: 14px; line-height: 1.45; }
 
 .plan-page {

@@ -118,11 +118,19 @@ function paginate(items, data) {
   return { list: items.slice((page - 1) * size, page * size), total: items.length }
 }
 
+function normalizeSearchPart(value) {
+  return String(value ?? '').normalize('NFKC').toLowerCase().replace(/[\p{P}\p{Z}\s]/gu, '')
+}
+
 export async function demoRequest({ url, method = 'GET', data = {} }) {
   if (url === '/search/poi' && method === 'GET') {
-    const terms = String(data.keyword || '').trim().toLocaleLowerCase().split(/\s+/).filter(Boolean)
-    const items = terms.length ? pois.filter(p => terms.every(term =>
-      (p.name + p.city + p.tag + p.description).toLocaleLowerCase().includes(term))) : []
+    const terms = String(data.keyword || '').normalize('NFKC').trim().split(/\s+/).map(normalizeSearchPart).filter(Boolean)
+    const items = terms.length ? pois.filter(poi => {
+      const [name, city, tag, description] = [poi.name, poi.city, poi.tag, poi.description].map(normalizeSearchPart)
+      return terms.every(term =>
+        [name, city, tag, description, city + name, name + city, city + tag].some(field => field.includes(term))
+      )
+    }) : []
     return paginate(items, data)
   }
   if (url === '/plan/generate' || url === '/plan/generate/free-text') return makePlan(data)

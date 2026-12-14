@@ -72,3 +72,13 @@ test('preserves the selected search result without duplication through save, clo
   assert.equal(switched.days[0].items[0].name, '西湖')
   for (const p of [plan, clone, switched]) await call('/plan/' + p.id, {}, 'DELETE')
 })
+
+test('a city and landmark match with or without a separator', async () => {
+  for (const keyword of ['青岛 奥帆中心', '青岛奥帆中心', '青岛·奥帆中心', '奥帆中心青岛']) {
+    const result = await call('/search/poi', { keyword })
+    assert.equal(result.total, 1, keyword)
+    assert.equal(result.list[0].name, '奥帆中心', keyword)
+  }
+  assert.equal((await call('/search/poi', { keyword: '杭州奥帆中心' })).total, 0)
+  assert.equal((await call('/search/poi', { keyword: '，·· ' })).total, 0)
+})

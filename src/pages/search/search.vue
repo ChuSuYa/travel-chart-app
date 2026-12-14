@@ -7,7 +7,7 @@
         class="search-input"
         placeholder="输入景点或目的地"
         confirm-type="search"
-        @confirm="runSearch"
+        @confirm="confirmSearch"
       />
       <button class="submit" :disabled="loading || !keyword.trim()" @click="runSearch">搜索</button>
     </view>
@@ -50,6 +50,11 @@ const error = ref(false)
 const hasMore = ref(false)
 const pageSize = 20
 let nextPage = 1
+
+function confirmSearch(event) {
+  if (typeof event.detail?.value === 'string') keyword.value = event.detail.value
+  runSearch()
+}
 
 function runSearch() {
   const query = keyword.value.trim()

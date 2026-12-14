@@ -80,6 +80,10 @@
               </view>
             </view>
 
+            <view v-if="pinnedPoi" class="pinned-poi">
+              <text>已选景点：{{ pinnedPoi.name }}（第 1 天第一站）</text>
+              <button class="remove-poi" @click="pinnedPoi = null">移除景点</button>
+            </view>
             <!-- Free text input -->
             <view class="free-text-section" v-if="!isDemo">
               <textarea
@@ -423,6 +427,10 @@
                 <text class="review-label">目的地</text>
                 <text class="review-value">{{ formData.destinations.join('、') || '未选择' }}</text>
               </view>
+              <view v-if="pinnedPoi" class="review-section">
+                <text class="review-label">第 1 天第一站</text>
+                <text class="review-value">{{ pinnedPoi.name }}</text>
+              </view>
               <view class="review-section">
                 <text class="review-label">日期</text>
                 <text class="review-value">
@@ -556,6 +564,7 @@
 import { ref, reactive, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useThemeStore } from '@/store/theme.js'
 import { isDemo, planAPI } from '@/utils/api.js'
+import { getDemoPoi } from '@/utils/demo-api.js'
 
 const themeStore = useThemeStore()
 const themeClass = computed(() => themeStore.isDark ? 'theme-dark' : 'theme-light')
@@ -564,6 +573,7 @@ const themeClass = computed(() => themeStore.isDark ? 'theme-dark' : 'theme-ligh
 const statusBarHeight = ref(44)
 const swiperHeight = ref(600)
 const currentStep = ref(0)
+const pinnedPoi = ref(null)
 const isGenerating = ref(false)
 const genProgress = ref(0)
 const genError = ref('')
@@ -891,6 +901,7 @@ function handleBack() {
 function toggleCity(city) {
   if (isDemo) {
     formData.destinations = formData.destinations[0] === city ? [] : [city]
+    if (pinnedPoi.value?.city !== formData.destinations[0]) pinnedPoi.value = null
     return
   }
   const idx = formData.destinations.indexOf(city)
@@ -1010,6 +1021,8 @@ function buildRequestPayload() {
     accommodation: { ...formData.accommodation }
   }
 
+  if (isDemo && pinnedPoi.value) payload.pinnedPoiId = pinnedPoi.value.id
+
   // Include child ages if any
   if (childAges.value.length > 0) {
     payload.childAges = [...childAges.value]
@@ -1125,6 +1138,13 @@ onMounted(() => {
         formData.destinations = [options.destination]
       }
     }
+    if (isDemo && options.demoPoiId) {
+      const poi = getDemoPoi(options.demoPoiId)
+      if (poi) {
+        pinnedPoi.value = poi
+        formData.destinations = [poi.city]
+      }
+    }
     if (options.theme) {
       formData.themes = [options.theme]
     }
@@ -1141,6 +1161,16 @@ onBeforeUnmount(() => {
 </script>
 
 <style lang="scss" scoped>
+.pinned-poi {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  padding: 12px; margin: 12px 0; border-radius: 10px;
+  color: var(--text-primary); background: var(--bg-input); font-size: 14px;
+}
+.remove-poi {
+  margin: 0; padding: 0 12px; min-height: 40px; line-height: 40px;
+  color: var(--text-link); background: var(--bg-card-solid); font-size: 14px;
+}
+
 .create-page {
   min-height: 100vh;
   background: var(--bg-page);

@@ -49,3 +49,26 @@ test('rejects unsupported destinations, date ranges and writes to real features'
   await assert.rejects(call('/plan/generate', { destinations: ['青岛'], dateRange: ['2026-12-20', '2026-12-19'] }, 'POST'), /1 到 3 天/)
   await assert.rejects(call('/social/companion', { text: '试用' }, 'POST'), /未开放/)
 })
+
+test('preserves the selected search result without duplication through save, clone and regenerate', async () => {
+  const pois = await call('/search/poi', { keyword: '奥帆中心' })
+  const chosen = pois.list[0]
+  assert.equal(chosen.name, '奥帆中心')
+  const plan = await call('/plan/generate', {
+    destinations: ['青岛'], pinnedPoiId: chosen.id, dateRange: ['2026-12-19', '2026-12-20'], pace: 'intense'
+  }, 'POST')
+  assert.equal(plan.days[0].items[0].poiId, chosen.id)
+  assert.equal(plan.days.flatMap(day => day.items).filter(item => item.poiId === chosen.id).length, 1)
+  await call('/plan/' + plan.id, {}, 'PUT')
+  assert.equal((await call('/plan/' + plan.id)).pinnedPoiName, '奥帆中心')
+  const clone = await call('/plan/' + plan.id + '/clone', {}, 'POST')
+  assert.equal(clone.days[0].items[0].poiId, chosen.id)
+  const regen = await call('/plan/' + plan.id + '/regenerate', { dayCount: 1, pace: 'relaxed' }, 'POST')
+  assert.equal(regen.days[0].items[0].poiId, chosen.id)
+  const switched = await call('/plan/generate', {
+    destinations: ['杭州'], pinnedPoiId: chosen.id, dateRange: ['2026-12-19', '2026-12-19']
+  }, 'POST')
+  assert.equal(switched.pinnedPoiId, '')
+  assert.equal(switched.days[0].items[0].name, '西湖')
+  for (const p of [plan, clone, switched]) await call('/plan/' + p.id, {}, 'DELETE')
+})

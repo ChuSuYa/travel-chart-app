@@ -32,9 +32,14 @@ const cityData = {
 }
 export const demoPreviewCities = Object.keys(cityData)
 const cityEmoji = { 青岛: '🌊', 杭州: '🍃', 成都: '🐼' }
+const cityCode = { 青岛: 'qingdao', 杭州: 'hangzhou', 成都: 'chengdu' }
 const pois = Object.entries(cityData).flatMap(([city, locations]) =>
-  locations.map(([name, description, tag], i) => ({ id: `${city}-${i + 1}`, city, name, description, tag }))
+  locations.map(([name, description, tag], i) => ({ id: `${cityCode[city]}-${i + 1}`, city, name, description, tag }))
 )
+
+export function getDemoPoi(id) {
+  return pois.find(poi => poi.id === id) || null
+}
 
 function readPlans() {
   const saved = uni.getStorageSync(STORAGE_KEY)
@@ -73,7 +78,8 @@ function normalizeDateRange(range, requestedDays) {
 function makePlan(input, previous = null) {
   const fromText = demoPreviewCities.find(city => String(input.freeText || '').includes(city))
   const destinations = Array.isArray(input.destinations) ? input.destinations.filter(Boolean) : []
-  const city = destinations[0] || fromText || previous?.destinations[0]
+  const requestedPoi = getDemoPoi(input.pinnedPoiId ?? previous?.pinnedPoiId)
+  const city = destinations[0] || requestedPoi?.city || fromText || previous?.destinations[0]
   if (destinations.length > 1 || !Object.hasOwn(cityData, city || '')) {
     throw new Error('试用版请选一个示例城市：青岛、杭州或成都。')
   }
@@ -84,20 +90,23 @@ function makePlan(input, previous = null) {
   const travelerCount = input.travelers
     ? Math.max(1, Object.values(input.travelers).reduce((sum, n) => sum + (Number(n) || 0), 0))
     : previous?.travelerCount || 1
+  const pinnedPoi = requestedPoi?.city === city ? requestedPoi : null
+  const cityPois = pois.filter(poi => poi.city === city)
+  const orderedPois = pinnedPoi ? [pinnedPoi, ...cityPois.filter(poi => poi.id !== pinnedPoi.id)] : cityPois
   const days = Array.from({ length: dayCount }, (_, i) => {
-    const stops = cityData[city].slice(i * 2, i * 2 + stopsPerDay)
-    const items = stops.map(([name, description], j) => ({
-      name, title: name, type: 'play', description, duration: j ? '约 1 小时' : '约 1.5 小时', time: j ? '14:30' : '09:30',
+    const stops = orderedPois.slice(i * 2, i * 2 + stopsPerDay)
+    const items = stops.map(({ id: poiId, name, description }, j) => ({
+      poiId, name, title: name, type: 'play', description, duration: j ? '约 1 小时' : '约 1.5 小时', time: j ? '14:30' : '09:30',
       tips: '演示路线；实际开放和交通请另行核对。'
     }))
     items.splice(1, 0, { name: '就近午餐', title: '就近午餐', type: 'food', _mealType: 'lunch', time: '12:30', cost: 60, description: '每人 ¥60 的示例餐费，不是实时报价。' })
-    return { day: i + 1, dayNumber: i + 1, city, date: dateAt(i), title: stops[0][0], dayBudget: travelerCount * 60, items }
+    return { day: i + 1, dayNumber: i + 1, city, date: dateAt(i), title: stops[0].name, dayBudget: travelerCount * 60, items }
   })
   const id = previous?.id || `demo-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`
   return putPlan({
     id, planId: id, title: `${city} ${dayCount} 日示例行程`,
     status: previous?.status || 'draft', destinations: [city], pace, dayCount,
-    dateRange, travelerCount, days, totalBudget: travelerCount * 60 * dayCount, perDayBudget: travelerCount * 60,
+    dateRange, travelerCount, days, pinnedPoiId: pinnedPoi?.id || '', pinnedPoiName: pinnedPoi?.name || '', totalBudget: travelerCount * 60 * dayCount, perDayBudget: travelerCount * 60,
     budgetBreakdown: { dining: travelerCount * 60 * dayCount },
     createdAt: previous?.createdAt || new Date().toISOString(), updatedAt: new Date().toISOString()
   })
@@ -128,7 +137,7 @@ export async function demoRequest({ url, method = 'GET', data = {} }) {
     const plan = getPlan(id)
     if (action === 'weather') return null
     if (action === 'clone' && method === 'POST') {
-      const copy = makePlan({ destinations: plan.destinations, dateRange: plan.dateRange, pace: plan.pace, travelers: { adults: plan.travelerCount } })
+      const copy = makePlan({ destinations: plan.destinations, dateRange: plan.dateRange, pace: plan.pace, pinnedPoiId: plan.pinnedPoiId, travelers: { adults: plan.travelerCount } })
       return putPlan({ ...copy, status: 'saved' })
     }
     if (action === 'regenerate' && method === 'POST') return makePlan(data, plan)

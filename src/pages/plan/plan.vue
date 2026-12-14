@@ -12,6 +12,7 @@
 
     <scroll-view class="page-scroll" scroll-y enhanced :show-scrollbar="false" v-if="plan">
       <text class="demo-banner" v-if="isDemo">演示路线 · 仅列示例餐费，不含交通、门票或住宿；保存后可直接进入行程库。</text>
+      <text class="demo-banner" v-if="isDemo && plan.pinnedPoiName">已保留自选景点：{{ plan.pinnedPoiName }}，第 1 天第一站。</text>
       <!-- Weather Summary Header -->
       <view class="weather-summary card-glass" @click="toWeatherDetail" v-if="planWeather">
         <view class="weather-top">

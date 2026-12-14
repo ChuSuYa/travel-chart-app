@@ -22,7 +22,7 @@
         <text class="result-name">{{ poi.name }}</text>
         <text v-if="poi.city" class="result-city">{{ poi.city }}</text>
         <text v-if="poi.description" class="result-description">{{ poi.description }}</text>
-        <button v-if="isDemo && poi.city" class="result-plan" @click="planCity(poi.city)">规划{{ poi.city }}行程</button>
+        <button v-if="isDemo && poi.id" class="result-plan" @click="addPoi(poi.id)">将{{ poi.name }}加入行程</button>
       </view>
 
       <view v-if="error" class="status">
@@ -82,8 +82,8 @@ async function fetchPage() {
   }
 }
 
-function planCity(city) {
-  uni.navigateTo({ url: '/pages/create/create?destination=' + encodeURIComponent(city) })
+function addPoi(poiId) {
+  uni.navigateTo({ url: '/pages/create/create?demoPoiId=' + encodeURIComponent(poiId) })
 }
 
 function goBack() {

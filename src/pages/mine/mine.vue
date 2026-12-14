@@ -3,15 +3,21 @@
     <!-- 自定义导航栏 -->
     <view class="nav-bar">
       <view class="nav-left"></view>
-      <text class="nav-title">我的</text>
+      <text class="nav-title">{{ isDemo ? '试用设置' : '我的' }}</text>
       <view class="nav-right">
-        <text class="nav-icon" @click="toSettings">&#9881;</text>
+        <text v-if="!isDemo" class="nav-icon" @click="toSettings">&#9881;</text>
       </view>
     </view>
 
     <scroll-view class="page-scroll" scroll-y enhanced :show-scrollbar="false">
       <!-- 用户头像卡片 -->
-      <view class="user-card card-glass">
+      <view class="user-card card-glass" v-if="isDemo">
+        <view class="user-info">
+          <text class="user-name">本地试用</text>
+          <text class="user-sub">不需要账号或手机号。行程只保存在当前浏览器，不会同步。</text>
+        </view>
+      </view>
+      <view class="user-card card-glass" v-else>
         <view class="user-avatar" v-if="isLoggedIn">
           <text class="avatar-text">{{ userInitial }}</text>
         </view>
@@ -27,7 +33,7 @@
       </view>
 
       <!-- 统计数据 -->
-      <view class="stats-row" v-if="isLoggedIn">
+      <view class="stats-row" v-if="!isDemo && isLoggedIn">
         <view class="stat-item" @click="toTrips('planning')">
           <text class="stat-num">{{ tripCounts.planning }}</text>
           <text class="stat-label">规划中</text>
@@ -82,7 +88,7 @@
             <text class="menu-text">我的行程库</text>
             <text class="menu-arrow">&#8250;</text>
           </view>
-          <view class="menu-item" @click="manageTravelers">
+          <view v-if="!isDemo" class="menu-item" @click="manageTravelers">
             <text class="menu-icon">&#128101;</text>
             <text class="menu-text">出行人管理</text>
             <text class="menu-arrow">&#8250;</text>
@@ -91,7 +97,7 @@
       </view>
 
       <!-- 设置菜单 -->
-      <view class="section card">
+      <view class="section card" v-if="!isDemo">
         <text class="section-title">设置</text>
         <view class="menu-list">
           <view class="menu-item" @click="toProfileEdit">
@@ -114,7 +120,7 @@
       </view>
 
       <!-- 登出按钮 -->
-      <view class="section" v-if="isLoggedIn">
+      <view class="section" v-if="!isDemo && isLoggedIn">
         <button class="logout-btn" @click="handleLogout">退出登录</button>
       </view>
 
@@ -128,7 +134,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useUserStore } from '@/store/user.js'
 import { useThemeStore } from '@/store/theme.js'
-import { planAPI, discoverAPI, userAPI } from '@/utils/api.js'
+import { isDemo, planAPI, discoverAPI, userAPI } from '@/utils/api.js'
 
 const userStore = useUserStore()
 const themeStore = useThemeStore()
@@ -152,7 +158,7 @@ const currentLanguage = ref('zh-CN')
 const currentLanguageLabel = computed(() => currentLanguage.value === 'zh-CN' ? '中文' : 'English')
 
 onMounted(async () => {
-  if (isLoggedIn.value) {
+  if (!isDemo && isLoggedIn.value) {
     try {
       const list = await planAPI.listPlans()
       const plans = list.records || list || []

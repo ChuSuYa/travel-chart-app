@@ -10,7 +10,9 @@
     "build:h5": "uni build --platform h5 --mode production",
     "build:mp-weixin": "uni build --platform mp-weixin --mode production",
     "build:app": "uni build --platform app-plus --mode production",
-    "build:demo": "node scripts/build-demo.mjs"
+    "build:demo": "node scripts/build-demo.mjs",
+    "test": "node --test",
+    "check:h5": "node scripts/check-h5.mjs"
   },
   "dependencies": {
     "dayjs": "^1.11.10",
